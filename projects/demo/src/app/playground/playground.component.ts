@@ -72,8 +72,8 @@ export class PlaygroundComponent implements AfterViewInit, OnDestroy {
   protected readonly bandNames = ['60 Hz', '230 Hz', '910 Hz', '3.6 kHz', '14 kHz'];
   protected readonly sizes: SliderSize[] = ['xs', 's', 'm', 'l', 'xl'];
   protected readonly sized = signal(55);
-  protected readonly pushModes: SliderCollision[] = ['block', 'push', 'move', 'flex'];
-  protected readonly timeWindow = signal([30, 55]);
+  protected readonly pushModes: SliderCollision[] = ['block', 'push', 'flex'];
+  protected readonly timeWindow = signal<SliderRange[]>([[30, 55]]);
   protected readonly schedule = signal<SliderRange[]>([[8, 12], [13.5, 18], [20, 22]]);
   protected readonly hour = (v: number) => `${Math.floor(v)}:${v % 1 ? '30' : '00'}`;
   protected readonly scheduleText = computed(() => this.schedule().map(([a, b]) => `${this.hour(a)}–${this.hour(b)}`).join(', '));

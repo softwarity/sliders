@@ -78,7 +78,7 @@ describe('Sliders', () => {
       expect(app.ends).toBe(4);
     });
 
-    it('blocks, pushes, moves or flexes the others', async () => {
+    it('blocks, pushes or flexes the others', async () => {
       const { app, handles, key, fixture } = await setup();
       const middle = () => handles('multi')[1];
       const run = async (collision: SliderCollision, k: string) => {
@@ -90,7 +90,6 @@ describe('Sliders', () => {
       };
       expect(await run('block', 'End')).toEqual([20, 80, 80]);
       expect(await run('push', 'End')).toEqual([20, 100, 100]);
-      expect(await run('move', 'ArrowRight')).toEqual([25, 55, 85]);
       expect(await run('flex', 'PageUp')).toEqual([25, 60, 85]);
     });
 
@@ -156,6 +155,28 @@ describe('Sliders', () => {
       await fixture.whenStable();
       onKey(1, 'End');
       expect(app.ranges()).toEqual([[10, 20], [70, 90], [90, 100]]);
+    });
+
+    it('moves a range when pressed inside it, beside its body, instead of adding one', async () => {
+      const { app, fixture } = await setup();
+      const slider = fixture.debugElement.children.find(c => c.nativeElement.id === 'ranges')!.componentInstance as unknown as {
+        onPress(e: unknown): void;
+        onDrag(e: unknown): void;
+        onRelease(e: unknown): void;
+      };
+      // A press on the track at 41, inside the range [40, 60] but by its start, then a drag of +10.
+      slider.onPress({ target: { kind: 'track' }, value: 41 });
+      slider.onDrag({ value: 51, origin: 41, away: false });
+      slider.onRelease({ target: { kind: 'track' }, moved: true, away: false });
+      await fixture.whenStable();
+      expect(app.ranges()).toEqual([[10, 20], [50, 70], [80, 90]]);
+      // A press in the free space adds a range there.
+      slider.onPress({ target: { kind: 'track' }, value: 30 });
+      slider.onRelease({ target: { kind: 'track' }, moved: false, away: false });
+      await fixture.whenStable();
+      expect(app.ranges().length).toBe(4);
+      expect(app.ranges()[1][0]).toBeGreaterThanOrEqual(20);
+      expect(app.ranges()[1][1]).toBeLessThanOrEqual(50);
     });
 
     it('removes a range from the keyboard when editable', async () => {

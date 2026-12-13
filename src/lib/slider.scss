@@ -134,6 +134,17 @@ palette-slider {
     margin-left: -1px;
   }
 
+  // A 24px wide hit area around the 4px bar, so that a press beside it still takes it.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 -10px;
+
+    .slider-vertical & {
+      inset: -10px 0;
+    }
+  }
+
   &:focus-visible {
     box-shadow: 0 0 0 4px var(--slider-focus-indicator-color, var(--mat-sys-secondary, #625b71));
   }

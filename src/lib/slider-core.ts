@@ -78,7 +78,9 @@ const SIZES: Record<SliderSize, { track: number; handle: number; radius: number 
 /** Half the handle (4dp) plus the space on each side of it (6dp). */
 const HANDLE_GAP = 8;
 const DRAG_THRESHOLD = 3;
-const AWAY_DISTANCE = 48;
+const AWAY_DISTANCE = 32;
+/** A press on the track this close to a handle (px) takes the handle. */
+const GRAB_DISTANCE = 16;
 const MAX_TICKS = 100;
 const TICK_INSET = 6;
 
@@ -422,12 +424,19 @@ export class SliderCore {
     const element = event.target as HTMLElement;
     const handle = element.closest<HTMLElement>('[data-handle]');
     const span = element.closest<HTMLElement>('[data-span]');
-    const target: CoreTarget = handle
+    const value = this.valueAt(event);
+    let target: CoreTarget = handle
       ? { kind: 'handle', index: Number(handle.dataset['handle']), onSwatch: element.classList.contains('slider-swatch') }
       : span
         ? { kind: 'span', index: Number(span.dataset['span']) }
         : { kind: 'track' };
-    const value = this.valueAt(event);
+    if (target.kind === 'track') {
+      // Close to a handle: the press was meant for it, not for the track (no handle added).
+      const near = this.nearestHandleWithin(value, GRAB_DISTANCE);
+      if (near !== null) {
+        target = { kind: 'handle', index: near, onSwatch: false };
+      }
+    }
     event.preventDefault();
     try {
       this.trackRef().nativeElement.setPointerCapture(event.pointerId);
@@ -439,6 +448,25 @@ export class SliderCore {
       span.focus({ preventScroll: true });
     }
     this.press.emit({ target, value });
+  }
+
+  /** The handle within `distance` px of `value`, or null. */
+  private nearestHandleWithin(value: number, distance: number): number | null {
+    const length = this.length();
+    const range = this.max() - this.min();
+    if (!length || !(range > 0)) {
+      return null;
+    }
+    let best: number | null = null;
+    let bestPx = distance;
+    this.handles().forEach((h, i) => {
+      const px = (Math.abs(h.value - value) / range) * length;
+      if (px <= bestPx && i !== this.removing()) {
+        best = i;
+        bestPx = px;
+      }
+    });
+    return best;
   }
 
   protected onPointerMove(event: PointerEvent): void {

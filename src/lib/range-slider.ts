@@ -8,8 +8,8 @@ import { clamp, moveHandle, moveRange, nearestHandle } from './values';
 /** A range: its start and its end. */
 export type SliderRange = [number, number];
 
-/** How a dragged range meets the others: stops, pushes them, or all move together. */
-export type RangeCollision = 'block' | 'push' | 'move';
+/** How a dragged range meets the others: it stops, or pushes them. */
+export type RangeCollision = 'block' | 'push';
 
 /**
  * Several ranges on one track: drag an end to set a range, drag its body to move it.
@@ -39,7 +39,7 @@ export type RangeCollision = 'block' | 'push' | 'move';
 export class RangeSlider extends SliderBase<SliderRange[] | null> {
   /** The ranges, `[start, end]` each, sorted and apart. Model: `[(value)]`; also `ngModel` and forms. */
   readonly value = model<SliderRange[] | null>(null);
-  /** A dragged range stops at its neighbors, pushes them, or all ranges move. An end never crosses another. */
+  /** A dragged range, or end, stops at its neighbors or pushes them. An end never crosses another. */
   readonly collision = input<RangeCollision>('block');
   /** Smallest distance between two ends (within a range and between ranges). */
   readonly minDistance = input(0, { transform: numberAttribute });
@@ -66,6 +66,7 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
   private readonly removing = signal(false);
   protected readonly draggingHandle = computed(() => (this.drag()?.kind === 'handle' ? this.drag()!.index : null));
   private dragStart: SliderRange[] = [];
+  private grabOffset = 0;
 
   protected readonly coreHandles = computed<CoreHandle[]>(() => {
     const ranges = this.ranges();
@@ -118,11 +119,10 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
 
   /** Moves end `index` (two per range); ends never cross. */
   private moveEnd(index: number, target: number, start?: SliderRange[]): void {
-    const collision = this.collision() === 'push' ? 'push' : 'block';
     const ends = moveHandle(this.ends(), index, this.snapValue(target), {
       min: this.min(),
       max: this.max(),
-      collision,
+      collision: this.collision(),
       gap: this.minDistance(),
       start: start?.flat(),
     });
@@ -167,13 +167,22 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
 
   protected onPress({ target, value }: CorePress): void {
     this.dragStart = this.ranges();
+    this.grabOffset = 0;
     if (target.kind === 'handle') {
+      this.grabOffset = value - this.ends()[target.index];
       this.drag.set({ kind: 'handle', index: target.index });
       this.core().focusHandle(target.index);
       return;
     }
     if (target.kind === 'span') {
       this.drag.set({ kind: 'body', index: target.index });
+      return;
+    }
+    // A press inside a range, beside its drawn body (by an end), moves that range.
+    const inside = this.ranges().findIndex(([a, b]) => value >= a && value <= b);
+    if (inside >= 0) {
+      this.drag.set({ kind: 'body', index: inside });
+      this.core().focusSpan(inside);
       return;
     }
     if (this.editable()) {
@@ -206,7 +215,7 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
       }
       return;
     }
-    this.moveEnd(drag.index, value, this.dragStart);
+    this.moveEnd(drag.index, value - this.grabOffset, this.dragStart);
   }
 
   protected onRelease({ moved }: CoreRelease): void {

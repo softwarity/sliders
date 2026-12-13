@@ -7,11 +7,10 @@
  * How a dragged handle treats the others:
  * - `block`: it stops against its neighbors;
  * - `push`: it pushes the neighbors it meets;
- * - `move`: every handle moves with it, gaps kept (a range set, then moved as a whole);
  * - `flex`: the others stretch on one side and squeeze on the other, keeping their proportions,
  *   like an elastic held at both ends (and at each anchor).
  */
-export type SliderCollision = 'block' | 'push' | 'move' | 'flex';
+export type SliderCollision = 'block' | 'push' | 'flex';
 
 export interface MoveOptions {
   min: number;
@@ -67,11 +66,6 @@ export function moveHandle(values: readonly number[], index: number, target: num
     const hi = index < n - 1 ? values[index + 1] - gap : max;
     result[index] = clamp(target, Math.min(lo, hi), Math.max(lo, hi));
     return result;
-  }
-
-  if (collision === 'move') {
-    const delta = clamp(target, low(index), high(index)) - start[index];
-    return start.map((v, j) => clamp(v + delta, low(j), high(j)));
   }
 
   if (collision === 'flex') {
@@ -133,23 +127,18 @@ function flex(start: readonly number[], index: number, target: number, min: numb
 
 /**
  * Moves range `index` of sorted, non-overlapping `ranges` by `delta`: against its neighbors it
- * stops (`block`), pushes them (`push`), or all ranges move (`move`).
+ * stops (`block`) or pushes them (`push`).
  */
 export function moveRange(
   ranges: readonly (readonly [number, number])[],
   index: number,
   delta: number,
-  options: { min: number; max: number; collision: 'block' | 'push' | 'move'; gap?: number },
+  options: { min: number; max: number; collision: 'block' | 'push'; gap?: number },
 ): [number, number][] {
   const { min, max, collision } = options;
   const gap = Math.max(0, options.gap ?? 0);
   const copy = ranges.map(r => [r[0], r[1]] as [number, number]);
   const [a, b] = copy[index];
-  if (collision === 'move') {
-    // Every range moves, the whole set kept within the track.
-    const d = clamp(delta, min - copy[0][0], max - copy[copy.length - 1][1]);
-    return copy.map(([x, y]) => [x + d, y + d]);
-  }
   if (collision === 'block') {
     const lo = index > 0 ? copy[index - 1][1] + gap : min;
     const hi = index < copy.length - 1 ? copy[index + 1][0] - gap : max;

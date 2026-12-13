@@ -15,7 +15,7 @@
   </a>
 </p>
 
-Material Design 3 sliders for Angular, with as many handles as needed: standard, range, centered or multi; handles that block, push, move together or flex; several ranges on one track; anchors, five sizes and vertical. And a palette editor: OKLCH gradients, stops added and removed, a built-in color picker.
+Material Design 3 sliders for Angular, with as many handles as needed: standard, range, centered or multi; handles that block, push or flex; several ranges on one track; anchors, five sizes and vertical. And a palette editor: OKLCH gradients, stops added and removed, a built-in color picker.
 
 **[Live Demo](https://softwarity.github.io/sliders/)**
 
@@ -29,7 +29,7 @@ Material Design 3 sliders for Angular, with as many handles as needed: standard,
 
 - **Any number of handles** — one value, a range, or many; the M3 standard, range and centered sliders are combinations of handles and anchors
 - **Anchors** — fixed, invisible points the active track starts from: `[anchors]="[0]"` makes a centered slider
-- **Collisions** — a dragged handle blocks at its neighbors, pushes them, moves them all (a range set, then moved), or flexes them like an elastic held at the ends and anchors
+- **Collisions** — a dragged handle blocks at its neighbors, pushes them, or flexes them all like an elastic held at the ends and anchors
 - **Several ranges** — `range-slider`: drag an end to set a range, its body to move it, the free track to add one
 - **M3 and M3 Expressive** — the baseline XS slider, and the S, M, L and XL sizes; horizontal or vertical; stop indicators; value indicator
 - **Palettes** — `palette-slider`: `{ position, color }` stops on a track that shows their gradient mixed in OKLCH; fixed stops (start, end, a middle white) are anchors with a color
@@ -71,7 +71,7 @@ export class AppComponent {
 
 ```html
 <slider [(value)]="volume" />
-<slider [(value)]="range" collision="move" />
+<slider [(value)]="range" collision="push" />
 <slider [min]="-50" [max]="50" [anchors]="[0]" [(value)]="balance" />
 <range-slider [(value)]="hours" editable />
 <palette-slider [(value)]="palette" editable size="m" />
@@ -85,7 +85,6 @@ Three components on one core: `slider` for numbers (one handle per number), `ran
 |---|---|
 | `block` | stops against its neighbors |
 | `push` | pushes the neighbors it meets; they come back as it returns, until the drag ends |
-| `move` | moves them all: the handles move together, gaps kept, piling up at both ends — a range set by its ends, then moved |
 | `flex` | flexes them: the others stretch on one side and squeeze on the other, each keeping its share of the space, like an elastic held at both ends and at each anchor |
 
 ### API — `slider`
@@ -95,7 +94,7 @@ Three components on one core: `slider` for numbers (one handle per number), `ran
 | `value` | `number \| number[]` | `null` | Model: `[(value)]`; also `ngModel` and form controls. |
 | `min`, `max`, `step` | `number` | 0, 100, 1 | Range and step; a step of 0 is continuous. |
 | `anchors` | `number[]` | `[]` | Fixed, invisible points the active track starts from; they hold the elastic in `flex` mode. |
-| `collision` | `'block' \| 'push' \| 'move' \| 'flex'` | `'block'` | How a dragged handle meets the others. |
+| `collision` | `'block' \| 'push' \| 'flex'` | `'block'` | How a dragged handle meets the others. |
 | `minDistance` | `number` | 0 | Smallest distance kept between two handles. |
 | `size` | `'xs' \| 's' \| 'm' \| 'l' \| 'xl'` | `'xs'` | Track thickness 16, 24, 40, 56 or 96dp (XS: baseline M3; the others: M3 Expressive). |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Vertical sliders are 240px tall (`--slider-length`). |
@@ -117,7 +116,7 @@ Several ranges on one track: drag an end to set a range, drag its body (or focus
 | Input | Type | Default | Description |
 |---|---|---|---|
 | `value` | `[number, number][]` | `null` | The ranges. Model: `[(value)]`; also forms. |
-| `collision` | `'block' \| 'push' \| 'move'` | `'block'` | A dragged range stops at its neighbors, pushes them, or all ranges move. |
+| `collision` | `'block' \| 'push'` | `'block'` | A dragged range, or end, stops at its neighbors or pushes them. |
 | `minDistance` | `number` | 0 | Smallest distance between two ends. |
 | `editable` | `boolean` | `false` | Click the free track to add a range; drag a body off or press Delete to remove it. |
 | `newRangeWidth` | `number` | a tenth of the track | Width of a range added by a click. |

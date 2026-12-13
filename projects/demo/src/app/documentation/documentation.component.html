@@ -54,7 +54,6 @@ export class AppComponent &#123;
         <tbody>
           <tr><td><code>block</code></td><td>stops against its neighbors.</td></tr>
           <tr><td><code>push</code></td><td>pushes the neighbors it meets; they come back as it returns, until the drag ends.</td></tr>
-          <tr><td><code>move</code></td><td>moves them all: the handles move together, gaps kept, and pile up at both ends. A range set by its ends, then moved as a whole.</td></tr>
           <tr><td><code>flex</code></td><td>flexes them: those before it stretch or squeeze, those after it too, each keeping its share of the space, like an elastic held at both ends and at each anchor.</td></tr>
         </tbody>
       </table>
@@ -71,7 +70,7 @@ export class AppComponent &#123;
           <tr><td><code>value</code></td><td><code>number | number[]</code></td><td><code>null</code></td><td>One handle, or one per number. Model: <code>[(value)]</code>.</td></tr>
           <tr><td><code>min</code>, <code>max</code>, <code>step</code></td><td><code>number</code></td><td>0, 100, 1</td><td>Range and step; a step of 0 is continuous.</td></tr>
           <tr><td><code>anchors</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>Fixed, invisible points the active track starts from; they hold the elastic in <code>flex</code> mode.</td></tr>
-          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'move' | 'flex'</code></td><td><code>'block'</code></td><td>How a dragged handle meets its neighbors.</td></tr>
+          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'flex'</code></td><td><code>'block'</code></td><td>How a dragged handle meets its neighbors.</td></tr>
           <tr><td><code>minDistance</code></td><td><code>number</code></td><td>0</td><td>Smallest distance kept between two handles.</td></tr>
           <tr><td><code>size</code></td><td><code>'xs' | 's' | 'm' | 'l' | 'xl'</code></td><td><code>'xs'</code></td><td>Track thickness: 16, 24, 40, 56 or 96dp. XS is the baseline slider; the others are M3 Expressive.</td></tr>
           <tr><td><code>orientation</code></td><td><code>'horizontal' | 'vertical'</code></td><td><code>'horizontal'</code></td><td>Vertical sliders are 240px tall (<code>--slider-length</code>).</td></tr>
@@ -105,7 +104,7 @@ export class AppComponent &#123;
         <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
           <tr><td><code>value</code></td><td><code>[number, number][]</code></td><td><code>null</code></td><td>The ranges, start and end each. Model: <code>[(value)]</code>; also forms.</td></tr>
-          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'move'</code></td><td><code>'block'</code></td><td>A dragged range stops at its neighbors, pushes them, or all ranges move.</td></tr>
+          <tr><td><code>collision</code></td><td><code>'block' | 'push'</code></td><td><code>'block'</code></td><td>A dragged range, or end, stops at its neighbors or pushes them.</td></tr>
           <tr><td><code>minDistance</code></td><td><code>number</code></td><td>0</td><td>Smallest distance between two ends.</td></tr>
           <tr><td><code>editable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Click the free track to add a range; drag a body off the track or press <kbd>Delete</kbd> to remove it.</td></tr>
           <tr><td><code>newRangeWidth</code></td><td><code>number</code></td><td>a tenth of the track</td><td>Width of a range added by a click, within the free space.</td></tr>
@@ -124,7 +123,7 @@ export class AppComponent &#123;
         <thead><tr><th>Input / output</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
           <tr><td><code>value</code></td><td><code>PaletteStop[]</code></td><td><code>null</code></td><td><code>&#123; position, color, fixed? &#125;</code>: a handle per stop that is not fixed. Model: <code>[(value)]</code>.</td></tr>
-          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'move' | 'flex'</code></td><td><code>'block'</code></td><td>As for <code>slider</code>; the fixed stops hold the elastic.</td></tr>
+          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'flex'</code></td><td><code>'block'</code></td><td>As for <code>slider</code>; the fixed stops hold the elastic.</td></tr>
           <tr><td><code>editable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Click the track to add a stop, with the palette's color there; drag one off or press <kbd>Delete</kbd> to remove it.</td></tr>
           <tr><td><code>colorPicker</code></td><td><code>'builtin' | 'none'</code></td><td><code>'builtin'</code></td><td>A swatch opens the built-in picker, or emits <code>(colorRequest)</code> for the page's own.</td></tr>
           <tr><td><code>(colorRequest)</code></td><td><code>&#123; index, stop, setColor(color) &#125;</code></td><td></td><td>With <code>colorPicker="none"</code>: a swatch was clicked (or <kbd>Enter</kbd> pressed).</td></tr>

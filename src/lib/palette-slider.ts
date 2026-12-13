@@ -68,7 +68,7 @@ export class PaletteSlider extends SliderBase<PaletteStop[] | null> {
 
   /** The stops, `{ position, color, fixed? }`; colors are any CSS colors. Model: `[(value)]`; also `ngModel` and forms. */
   readonly value = model<PaletteStop[] | null>(null);
-  /** A dragged stop stops at its neighbors, pushes them, moves them all, or flexes them (held by the fixed stops). */
+  /** A dragged stop stops at its neighbors, pushes them, or flexes them all (held by the fixed stops). */
   readonly collision = input<SliderCollision>(this.defaults.collision ?? 'block');
   readonly minDistance = input(0, { transform: numberAttribute });
   /** Click the track to add a stop; drag one off the track or press Delete to remove it. */
@@ -92,6 +92,7 @@ export class PaletteSlider extends SliderBase<PaletteStop[] | null> {
   protected readonly dragging = signal<number | null>(null);
   protected readonly removing = signal(false);
   private dragStart: number[] = [];
+  private grabOffset = 0;
   private pickerRef: OverlayRef | null = null;
   private pickerIndex: number | null = null;
 
@@ -184,8 +185,10 @@ export class PaletteSlider extends SliderBase<PaletteStop[] | null> {
 
   protected onPress({ target, value }: CorePress): void {
     let index: number;
+    this.grabOffset = 0;
     if (target.kind === 'handle') {
       index = target.index;
+      this.grabOffset = value - this.handles()[index];
     } else if (this.canAdd()) {
       index = this.addStop(value);
     } else {
@@ -203,7 +206,7 @@ export class PaletteSlider extends SliderBase<PaletteStop[] | null> {
     }
     this.removing.set(away && this.canRemove());
     if (!this.removing()) {
-      this.move(index, value, this.dragStart);
+      this.move(index, value - this.grabOffset, this.dragStart);
     }
   }
 

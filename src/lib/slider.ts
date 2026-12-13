@@ -8,11 +8,11 @@ import type { SliderCollision } from './values';
 
 /**
  * Material Design 3 slider with any number of handles: standard (one number), range (two),
- * centered (an anchor in the middle), or many handles that block, push, move together or flex.
+ * centered (an anchor in the middle), or many handles that block, push or flex each other.
  *
  * ```html
  * <slider [(value)]="volume" />
- * <slider [(value)]="range" collision="move" />
+ * <slider [(value)]="range" collision="push" />
  * <slider [min]="-50" [max]="50" [anchors]="[0]" [(value)]="balance" />
  * <slider [(value)]="levels" collision="flex" editable />
  * ```
@@ -42,7 +42,7 @@ export class Slider extends SliderBase<number | number[] | null> {
    * `[anchors]="[0]"` in a -50..50 slider makes a centered slider. In `flex` mode, they hold the elastic.
    */
   readonly anchors = input<readonly number[]>([]);
-  /** A dragged handle stops at its neighbors, pushes them, moves them all, or flexes them. */
+  /** A dragged handle stops at its neighbors, pushes them, or flexes them all. */
   readonly collision = input<SliderCollision>(this.defaults.collision ?? 'block');
   /** Smallest distance kept between two handles. */
   readonly minDistance = input(0, { transform: numberAttribute });
@@ -68,6 +68,8 @@ export class Slider extends SliderBase<number | number[] | null> {
   protected readonly dragging = signal<number | null>(null);
   protected readonly removing = signal(false);
   private dragStart: number[] = [];
+  /** Where in the handle it was taken: it keeps that offset from the pointer, without jumping. */
+  private grabOffset = 0;
 
   protected readonly coreHandles = computed<CoreHandle[]>(() => {
     const handles = this.handles();
@@ -142,8 +144,10 @@ export class Slider extends SliderBase<number | number[] | null> {
 
   protected onPress({ target, value }: CorePress): void {
     let index: number;
+    this.grabOffset = 0;
     if (target.kind === 'handle') {
       index = target.index;
+      this.grabOffset = value - this.handles()[index];
     } else if (this.canAdd()) {
       // Editable: a press on the track adds a handle there, which follows the drag.
       index = this.addHandle(value);
@@ -164,7 +168,7 @@ export class Slider extends SliderBase<number | number[] | null> {
     }
     this.removing.set(away && this.canRemove());
     if (!this.removing()) {
-      this.move(index, value, this.dragStart);
+      this.move(index, value - this.grabOffset, this.dragStart);
     }
   }
 
