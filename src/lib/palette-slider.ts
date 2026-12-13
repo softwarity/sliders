@@ -93,6 +93,8 @@ export class PaletteSlider extends SliderBase<PaletteStop[] | null> {
   protected readonly removing = signal(false);
   private dragStart: number[] = [];
   private grabOffset = 0;
+  /** A press on the free track: a click (no drag) adds a stop there. */
+  private pendingAdd: number | null = null;
   private pickerRef: OverlayRef | null = null;
   private pickerIndex: number | null = null;
 
@@ -186,12 +188,13 @@ export class PaletteSlider extends SliderBase<PaletteStop[] | null> {
   protected onPress({ target, value }: CorePress): void {
     let index: number;
     this.grabOffset = 0;
+    this.pendingAdd = null;
     if (target.kind === 'handle') {
       index = target.index;
       this.grabOffset = value - this.handles()[index];
-    } else if (this.canAdd()) {
-      index = this.addStop(value);
     } else {
+      // Editable: a click on the track adds a stop there, a drag does nothing.
+      this.pendingAdd = this.canAdd() ? value : null;
       return;
     }
     this.dragStart = this.handles();
@@ -211,6 +214,16 @@ export class PaletteSlider extends SliderBase<PaletteStop[] | null> {
   }
 
   protected onRelease({ target, moved }: CoreRelease): void {
+    if (this.pendingAdd !== null) {
+      const value = this.pendingAdd;
+      this.pendingAdd = null;
+      if (!moved) {
+        const added = this.addStop(value);
+        this.changeEnd.emit(this.value());
+        this.core().focusHandle(added);
+      }
+      return;
+    }
     const index = this.dragging();
     this.dragging.set(null);
     if (index === null) {

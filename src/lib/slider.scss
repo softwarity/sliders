@@ -189,10 +189,11 @@ palette-slider {
   border: 2px solid var(--slider-swatch-outline-color, var(--mat-sys-surface, #fef7ff));
   box-shadow: 0 0 0 1px var(--mat-sys-outline-variant, #cac4d0);
   cursor: pointer;
+  transform: translate(var(--_sl-shift-x, 0px), var(--_sl-shift-y, 0px));
   transition: transform 100ms cubic-bezier(0.2, 0, 0, 1);
 
   .slider-handle-active & {
-    transform: scale(1.15);
+    transform: translate(var(--_sl-shift-x, 0px), var(--_sl-shift-y, 0px)) scale(1.15);
     box-shadow: 0 0 0 2px var(--_sl-active);
   }
 
@@ -209,7 +210,7 @@ palette-slider {
   position: absolute;
   left: 50%;
   bottom: calc(100% + 12px);
-  transform: translateX(-50%);
+  transform: translate(calc(-50% + var(--_sl-shift-x, 0px)), var(--_sl-shift-y, 0px));
   display: flex;
   align-items: center;
   justify-content: center;

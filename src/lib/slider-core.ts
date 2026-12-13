@@ -82,6 +82,12 @@ const AWAY_DISTANCE = 32;
 /** A press on the track this close to a handle (px) takes the handle. */
 const GRAB_DISTANCE = 16;
 const MAX_TICKS = 100;
+/** Handles closer than this (px) share one bar, split along its length, so each can be seen and taken. */
+const STACK_DISTANCE = 5;
+/** Gap between the pieces of a split bar. */
+const STACK_GAP = 4;
+/** Distance between the swatches of stacked palette stops. */
+const SWATCH_SPACING = 28;
 const TICK_INSET = 6;
 
 interface Break {
@@ -198,7 +204,17 @@ export class SliderCore {
   private readonly length = signal(0);
   protected readonly focused = signal<number | null>(null);
 
-  private gesture: { pointerId: number; target: CoreTarget; startX: number; startY: number; origin: number; moved: boolean; away: boolean } | null = null;
+  private gesture: {
+    pointerId: number;
+    target: CoreTarget;
+    startX: number;
+    startY: number;
+    origin: number;
+    moved: boolean;
+    away: boolean;
+    /** Pressed on stacked handles: the first move picks one, by its direction. */
+    stack: number[] | null;
+  } | null = null;
   private keyboardFocus = false;
 
   constructor() {
@@ -358,14 +374,65 @@ export class SliderCore {
     return out;
   });
 
+  /** For each handle, the handles stacked with it (itself included), lowest value first. */
+  private readonly stacks = computed<number[][]>(() => {
+    const length = this.length();
+    const handles = this.handles();
+    const removed = this.removing();
+    const order = handles.map((h, i) => i).filter(i => i !== removed).sort((a, b) => handles[a].value - handles[b].value);
+    const result: number[][] = handles.map((_, i) => [i]);
+    if (!length) {
+      // Not measured yet: nothing to tell apart.
+      return result;
+    }
+    let group: number[] = [];
+    const px = (i: number) => this.fraction(handles[i].value) * length;
+    const flush = () => {
+      if (group.length > 1) {
+        group.forEach(i => (result[i] = group));
+      }
+    };
+    for (const i of order) {
+      if (group.length && px(i) - px(group[group.length - 1]) >= STACK_DISTANCE) {
+        flush();
+        group = [];
+      }
+      group.push(i);
+    }
+    flush();
+    return result;
+  });
+
   protected readonly handleViews = computed(() => {
     const length = this.length();
     const indicator = this.valueIndicator();
     const dragging = this.dragging();
     const focused = this.focused();
     const removing = this.removing();
+    const stacks = this.stacks();
+    const bar = this.dims().handle;
+    const vertical = this.vertical();
     return this.handles().map((h, index) => {
       const at = this.physical(this.fraction(h.value) * length);
+      // Handles at one place share the bar: each takes a piece of it, with a gap between pieces.
+      const stack = stacks[index];
+      const style: Record<string, string> = vertical ? { top: `${at}px` } : { left: `${at}px` };
+      if (stack.length > 1) {
+        const k = stack.length;
+        const j = stack.indexOf(index);
+        const piece = (bar - (k - 1) * STACK_GAP) / k;
+        const offset = -bar / 2 + j * (piece + STACK_GAP);
+        if (vertical) {
+          style['width'] = `${piece}px`;
+          style['margin-left'] = `${offset}px`;
+        } else {
+          style['height'] = `${piece}px`;
+          style['margin-top'] = `${offset}px`;
+        }
+        // Their swatches and values line up above the whole bar, side by side.
+        style['--_sl-shift-x'] = `${(j - (k - 1) / 2) * SWATCH_SPACING}px`;
+        style['--_sl-shift-y'] = `${-(j * (piece + STACK_GAP))}px`;
+      }
       const active = dragging === index || focused === index;
       return {
         ...h,
@@ -373,7 +440,7 @@ export class SliderCore {
         active,
         removing: removing === index,
         showValue: indicator === 'always' || (indicator === 'auto' && (dragging === index || (focused === index && this.keyboardFocus))),
-        style: this.vertical() ? { top: `${at}px` } : { left: `${at}px` },
+        style,
       };
     });
   });
@@ -443,11 +510,14 @@ export class SliderCore {
     } catch {
       // Synthetic pointer: the drag works without capture.
     }
-    this.gesture = { pointerId: event.pointerId, target, startX: event.clientX, startY: event.clientY, origin: value, moved: false, away: false };
+    const stack = target.kind === 'handle' && this.stacks()[target.index].length > 1 ? this.stacks()[target.index] : null;
+    this.gesture = { pointerId: event.pointerId, target, startX: event.clientX, startY: event.clientY, origin: value, moved: false, away: false, stack };
     if (span && target.kind === 'span') {
       span.focus({ preventScroll: true });
     }
-    this.press.emit({ target, value });
+    if (!stack) {
+      this.press.emit({ target, value });
+    }
   }
 
   /** The handle within `distance` px of `value`, or null. */
@@ -478,12 +548,20 @@ export class SliderCore {
       return;
     }
     gesture.moved = true;
+    const value = this.valueAt(event);
+    if (gesture.stack && gesture.target.kind === 'handle') {
+      // Out of a stack: toward higher values the highest handle leaves, toward lower the lowest.
+      const index = value >= gesture.origin ? gesture.stack[gesture.stack.length - 1] : gesture.stack[0];
+      gesture.target = { kind: 'handle', index, onSwatch: gesture.target.onSwatch };
+      gesture.stack = null;
+      this.press.emit({ target: gesture.target, value: gesture.origin });
+    }
     const rect = this.trackRef().nativeElement.getBoundingClientRect();
     const across = this.vertical()
       ? Math.max(rect.left - event.clientX, event.clientX - rect.right)
       : Math.max(rect.top - event.clientY, event.clientY - rect.bottom);
     gesture.away = across > AWAY_DISTANCE;
-    this.drag.emit({ value: this.valueAt(event), origin: gesture.origin, away: gesture.away });
+    this.drag.emit({ value, origin: gesture.origin, away: gesture.away });
   }
 
   protected onPointerUp(event: PointerEvent): void {
@@ -492,6 +570,10 @@ export class SliderCore {
       return;
     }
     this.gesture = null;
+    if (gesture.stack) {
+      // A click on a stack, without a move: the handle clicked.
+      this.press.emit({ target: gesture.target, value: gesture.origin });
+    }
     this.release.emit({ target: gesture.target, moved: gesture.moved, away: gesture.away });
   }
 }

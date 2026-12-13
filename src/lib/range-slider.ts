@@ -67,6 +67,8 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
   protected readonly draggingHandle = computed(() => (this.drag()?.kind === 'handle' ? this.drag()!.index : null));
   private dragStart: SliderRange[] = [];
   private grabOffset = 0;
+  /** A press on the free track: a click (no drag) adds a range there. */
+  private pendingAdd: number | null = null;
 
   protected readonly coreHandles = computed<CoreHandle[]>(() => {
     const ranges = this.ranges();
@@ -143,8 +145,9 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
     const index = ranges.filter(([a]) => a < value).length;
     const lo = index > 0 ? ranges[index - 1][1] + gap : this.min();
     const hi = index < ranges.length ? ranges[index][0] - gap : this.max();
-    const width = Math.min(this.newRangeWidth() ?? (this.max() - this.min()) / 10, hi - lo);
-    if (width <= 0 || width < gap) {
+    // Only where a range of the full width fits: no sliver squeezed between two ranges.
+    const width = this.newRangeWidth() ?? (this.max() - this.min()) / 10;
+    if (width <= 0 || hi - lo < width) {
       return -1;
     }
     const start = clamp(value - width / 2, lo, hi - width);
@@ -168,6 +171,7 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
   protected onPress({ target, value }: CorePress): void {
     this.dragStart = this.ranges();
     this.grabOffset = 0;
+    this.pendingAdd = null;
     if (target.kind === 'handle') {
       this.grabOffset = value - this.ends()[target.index];
       this.drag.set({ kind: 'handle', index: target.index });
@@ -186,13 +190,8 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
       return;
     }
     if (this.editable()) {
-      // A press on the free track adds a range there, which the drag then moves.
-      const index = this.addRange(value);
-      if (index >= 0) {
-        this.dragStart = this.ranges();
-        this.drag.set({ kind: 'body', index });
-        this.core().focusSpan(index);
-      }
+      // A click on the free track adds a range there; a drag does nothing.
+      this.pendingAdd = value;
       return;
     }
     // M3 "select jump": the nearest end comes to the press.
@@ -219,6 +218,18 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
   }
 
   protected onRelease({ moved }: CoreRelease): void {
+    if (this.pendingAdd !== null) {
+      const value = this.pendingAdd;
+      this.pendingAdd = null;
+      if (!moved) {
+        const index = this.addRange(value);
+        if (index >= 0) {
+          this.changeEnd.emit(this.value());
+          this.core().focusSpan(index);
+        }
+      }
+      return;
+    }
     const drag = this.drag();
     this.drag.set(null);
     if (drag?.kind === 'body' && this.removing()) {

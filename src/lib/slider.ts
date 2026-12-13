@@ -70,6 +70,8 @@ export class Slider extends SliderBase<number | number[] | null> {
   private dragStart: number[] = [];
   /** Where in the handle it was taken: it keeps that offset from the pointer, without jumping. */
   private grabOffset = 0;
+  /** A press on the free track: a click (no drag) adds a handle there. */
+  private pendingAdd: number | null = null;
 
   protected readonly coreHandles = computed<CoreHandle[]>(() => {
     const handles = this.handles();
@@ -145,12 +147,14 @@ export class Slider extends SliderBase<number | number[] | null> {
   protected onPress({ target, value }: CorePress): void {
     let index: number;
     this.grabOffset = 0;
+    this.pendingAdd = null;
     if (target.kind === 'handle') {
       index = target.index;
       this.grabOffset = value - this.handles()[index];
     } else if (this.canAdd()) {
-      // Editable: a press on the track adds a handle there, which follows the drag.
-      index = this.addHandle(value);
+      // Editable: a click on the track adds a handle there, a drag does nothing.
+      this.pendingAdd = value;
+      return;
     } else {
       // M3 "select jump": the nearest handle comes to the press.
       index = nearestHandle(this.handles(), value);
@@ -173,6 +177,16 @@ export class Slider extends SliderBase<number | number[] | null> {
   }
 
   protected onRelease({ moved }: CoreRelease): void {
+    if (this.pendingAdd !== null) {
+      const value = this.pendingAdd;
+      this.pendingAdd = null;
+      if (!moved) {
+        const added = this.addHandle(value);
+        this.changeEnd.emit(this.value());
+        this.core().focusHandle(added);
+      }
+      return;
+    }
     const index = this.dragging();
     this.dragging.set(null);
     if (index !== null && this.removing()) {

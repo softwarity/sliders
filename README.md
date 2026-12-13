@@ -33,7 +33,7 @@ Material Design 3 sliders for Angular, with as many handles as needed: standard,
 - **Several ranges** — `range-slider`: drag an end to set a range, its body to move it, the free track to add one
 - **M3 and M3 Expressive** — the baseline XS slider, and the S, M, L and XL sizes; horizontal or vertical; stop indicators; value indicator
 - **Palettes** — `palette-slider`: `{ position, color }` stops on a track that shows their gradient mixed in OKLCH; fixed stops (start, end, a middle white) are anchors with a color
-- **Editable** — click the track to add a handle or a stop, drag it off or press Delete to remove it
+- **Editable** — click the track to add a handle, a range or a stop, drag it off or press Delete to remove it; handles at one place share a split bar, and the first move takes the one going that way
 - **Color picker** — lightness, chroma and hue sliders whose tracks show the colors they reach, hex input, eyedropper; or your own picker through `(colorRequest)`
 - **Palette helpers** — `paletteGradient()`, `paletteColorAt()`, `paletteColors()` for CSS, canvases and charts
 - **Forms and accessibility** — `ControlValueAccessor`; each handle is an ARIA slider, full keyboard support
