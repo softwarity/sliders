@@ -179,6 +179,32 @@ describe('Sliders', () => {
       expect(app.ranges()[1][1]).toBeLessThanOrEqual(50);
     });
 
+    it('fades a range dragged off the track, removes it when dropped there, keeps it when brought back', async () => {
+      const { app, fixture, host } = await setup();
+      const slider = fixture.debugElement.children.find(c => c.nativeElement.id === 'ranges')!.componentInstance as unknown as {
+        onPress(e: unknown): void;
+        onDrag(e: unknown): void;
+        onRelease(e: unknown): void;
+      };
+      const faded = () => Array.from(host.querySelectorAll('#ranges .slider-handle-removing')).length;
+      // Off the track, then back: kept.
+      slider.onPress({ target: { kind: 'span', index: 1 }, value: 50 });
+      slider.onDrag({ value: 50, origin: 50, away: true });
+      await fixture.whenStable();
+      expect(faded()).toBe(2);
+      slider.onDrag({ value: 50, origin: 50, away: false });
+      slider.onRelease({ target: { kind: 'span', index: 1 }, moved: true, away: false });
+      await fixture.whenStable();
+      expect(faded()).toBe(0);
+      expect(app.ranges().length).toBe(3);
+      // Off the track and dropped: removed.
+      slider.onPress({ target: { kind: 'span', index: 1 }, value: 50 });
+      slider.onDrag({ value: 50, origin: 50, away: true });
+      slider.onRelease({ target: { kind: 'span', index: 1 }, moved: true, away: true });
+      await fixture.whenStable();
+      expect(app.ranges()).toEqual([[10, 20], [80, 90]]);
+    });
+
     it('removes a range from the keyboard when editable', async () => {
       const { app, handles, key } = await setup();
       await key(handles('ranges')[0], 'Delete');

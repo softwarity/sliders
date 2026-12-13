@@ -34,6 +34,8 @@ export interface CoreSpan {
   from: number;
   to: number;
   movable?: boolean;
+  /** Dragged off the track: drawn faded, removed if dropped there. */
+  removing?: boolean;
   label?: string;
   valueText?: string;
 }
@@ -121,6 +123,7 @@ interface Break {
       @for (s of segments(); track $index) {
         @if (s.span !== null) {
           <div class="slider-segment slider-segment-active slider-segment-body" role="slider"
+            [class.slider-segment-removing]="s.removing"
             [style]="s.style"
             [attr.data-span]="s.span"
             [attr.tabindex]="disabled() ? -1 : 0"
@@ -132,7 +135,7 @@ interface Break {
             [attr.aria-orientation]="vertical() ? 'vertical' : null"
             (keydown)="key.emit({ kind: 'span', index: s.span, event: $event })"></div>
         } @else {
-          <div class="slider-segment" [class.slider-segment-active]="s.active" [style]="s.style"></div>
+          <div class="slider-segment" [class.slider-segment-active]="s.active" [class.slider-segment-removing]="s.removing" [style]="s.style"></div>
         }
       }
       @for (t of stopMarks(); track $index) {
@@ -187,8 +190,8 @@ export class SliderCore {
   readonly gradient = input<string | null>(null);
   /** Handle being dragged, as the owner decides (it may add one on a press). */
   readonly dragging = input<number | null>(null);
-  /** Handle taken off the track: not drawn. */
-  readonly removing = input<number | null>(null);
+  /** Handles dragged off the track: drawn faded, and the track no longer breaks at them. */
+  readonly removing = input<readonly number[]>([]);
 
   readonly press = output<CorePress>();
   readonly drag = output<CoreDrag>();
@@ -256,7 +259,7 @@ export class SliderCore {
 
   private readonly drawnHandles = computed(() => {
     const removed = this.removing();
-    return this.handles().filter((_, i) => i !== removed);
+    return this.handles().filter((_, i) => !removed.includes(i));
   });
 
   protected readonly segments = computed(() => {
@@ -267,7 +270,7 @@ export class SliderCore {
     const gradient = this.gradient();
     const px = (v: number) => this.fraction(v) * length;
     const handles = this.drawnHandles().map(h => px(h.value));
-    const spans = gradient ? [] : this.spans().map(s => ({ from: px(Math.min(s.from, s.to)), to: px(Math.max(s.from, s.to)), movable: !!s.movable }));
+    const spans = gradient ? [] : this.spans().map(s => ({ from: px(Math.min(s.from, s.to)), to: px(Math.max(s.from, s.to)), movable: !!s.movable, removing: !!s.removing }));
     // The track breaks at each handle (with a gap) and where it turns active or inactive.
     const breaks: Break[] = [{ at: 0, gap: false }, { at: length, gap: false }];
     handles.forEach(at => breaks.push({ at, gap: true }));
@@ -298,6 +301,7 @@ export class SliderCore {
       const endRadius = i === merged.length - 2 && !b.gap ? radius : b.gap ? 2 : 0;
       out.push({
         active: spanIndex >= 0,
+        removing: spanIndex >= 0 && spans[spanIndex].removing,
         span: spanIndex >= 0 && spans[spanIndex].movable ? spanIndex : null,
         style: this.segmentStyle(start, end, startRadius, endRadius, gradient),
         start,
@@ -379,7 +383,7 @@ export class SliderCore {
     const length = this.length();
     const handles = this.handles();
     const removed = this.removing();
-    const order = handles.map((h, i) => i).filter(i => i !== removed).sort((a, b) => handles[a].value - handles[b].value);
+    const order = handles.map((h, i) => i).filter(i => !removed.includes(i)).sort((a, b) => handles[a].value - handles[b].value);
     const result: number[][] = handles.map((_, i) => [i]);
     if (!length) {
       // Not measured yet: nothing to tell apart.
@@ -438,7 +442,7 @@ export class SliderCore {
         ...h,
         index,
         active,
-        removing: removing === index,
+        removing: removing.includes(index),
         showValue: indicator === 'always' || (indicator === 'auto' && (dragging === index || (focused === index && this.keyboardFocus))),
         style,
       };
@@ -531,7 +535,7 @@ export class SliderCore {
     let bestPx = distance;
     this.handles().forEach((h, i) => {
       const px = (Math.abs(h.value - value) / range) * length;
-      if (px <= bestPx && i !== this.removing()) {
+      if (px <= bestPx && !this.removing().includes(i)) {
         best = i;
         bestPx = px;
       }

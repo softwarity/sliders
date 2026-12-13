@@ -31,7 +31,7 @@ export type RangeCollision = 'block' | 'push';
       [min]="min()" [max]="max()" [step]="step()" [size]="size()" [orientation]="orientation()"
       [ticks]="ticks()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
       [handles]="coreHandles()" [spans]="spans()"
-      [dragging]="draggingHandle()" [removing]="null"
+      [dragging]="draggingHandle()" [removing]="removingHandles()"
       (press)="onPress($event)" (drag)="onDrag($event)" (release)="onRelease($event)"
       (key)="onKey($event)" (touched)="onTouched()" />
   `,
@@ -65,6 +65,12 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
   private readonly drag = signal<{ kind: 'handle' | 'body'; index: number } | null>(null);
   private readonly removing = signal(false);
   protected readonly draggingHandle = computed(() => (this.drag()?.kind === 'handle' ? this.drag()!.index : null));
+  /** The range dragged off the track: its ends and body faded, until it is dropped. */
+  private readonly removingRange = computed(() => (this.removing() ? (this.drag()?.index ?? null) : null));
+  protected readonly removingHandles = computed(() => {
+    const range = this.removingRange();
+    return range === null ? [] : [range * 2, range * 2 + 1];
+  });
   private dragStart: SliderRange[] = [];
   private grabOffset = 0;
   /** A press on the free track: a click (no drag) adds a range there. */
@@ -74,28 +80,24 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
     const ranges = this.ranges();
     const labels = this.handleLabels();
     const texts = this.texts();
-    const removed = this.removing() ? this.drag()?.index : null;
     return ranges.flatMap(([a, b], i) =>
-      i === removed
-        ? []
-        : [a, b].map((value, end) => {
-            const text = this.format(value);
-            const label = labels?.[i * 2 + end] ?? (end ? texts.rangeEndLabel(i, ranges.length) : texts.rangeStartLabel(i, ranges.length));
-            return { value, text, valueText: text, label };
-          }),
+      [a, b].map((value, end) => {
+        const text = this.format(value);
+        const label = labels?.[i * 2 + end] ?? (end ? texts.rangeEndLabel(i, ranges.length) : texts.rangeStartLabel(i, ranges.length));
+        return { value, text, valueText: text, label };
+      }),
     );
   });
 
   protected readonly spans = computed<CoreSpan[]>(() => {
     const ranges = this.ranges();
     const texts = this.texts();
-    const removed = this.removing() ? this.drag()?.index : null;
-    return ranges
-      .filter((_, i) => i !== removed)
-      .map(([from, to], i) => ({
+    const removed = this.removingRange();
+    return ranges.map(([from, to], i) => ({
         from,
         to,
         movable: true,
+        removing: i === removed,
         label: texts.rangeLabel(i, ranges.length),
         valueText: texts.rangeText(this.format(from), this.format(to)),
       }));

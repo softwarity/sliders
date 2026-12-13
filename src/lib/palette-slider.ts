@@ -57,7 +57,7 @@ export interface PaletteColorRequest {
       [min]="min()" [max]="max()" [step]="step()" [size]="size()" [orientation]="orientation()"
       [ticks]="ticks()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
       [handles]="coreHandles()" [gradient]="gradient()"
-      [dragging]="dragging()" [removing]="removing() ? dragging() : null"
+      [dragging]="dragging()" [removing]="removingHandles()"
       (press)="onPress($event)" (drag)="onDrag($event)" (release)="onRelease($event)"
       (key)="onKey($event)" (touched)="onTouched()" />
   `,
@@ -91,6 +91,7 @@ export class PaletteSlider extends SliderBase<PaletteStop[] | null> {
 
   protected readonly dragging = signal<number | null>(null);
   protected readonly removing = signal(false);
+  protected readonly removingHandles = computed(() => (this.removing() && this.dragging() !== null ? [this.dragging()!] : []));
   private dragStart: number[] = [];
   private grabOffset = 0;
   /** A press on the free track: a click (no drag) adds a stop there. */

@@ -82,6 +82,11 @@ palette-slider {
   }
 }
 
+// Dragged off the track: faded, until dropped (removed) or brought back.
+.slider-segment-removing {
+  opacity: 0.38;
+}
+
 // The body of a range: dragged to move the range, focused to move it with the arrows.
 .slider-segment-body {
   cursor: grab;
