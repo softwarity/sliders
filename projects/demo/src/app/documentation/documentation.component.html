@@ -12,15 +12,16 @@
   <article class="doc-section">
     <h3>Usage</h3>
     <interactive-code language="typescript">
-      <textarea>import { Slider } from '@softwarity/sliders';
+      <textarea>import { PaletteSlider, RangeSlider, Slider } from '@softwarity/sliders';
 
 @Component(&#123;
-  imports: [Slider],
+  imports: [Slider, RangeSlider, PaletteSlider],
   templateUrl: './app.component.html'
 &#125;)
 export class AppComponent &#123;
   volume = signal(40);
   range = signal([25, 75]);
+  hours = signal([[8, 12], [14, 18]]);
   palette = signal([
     &#123; position: 0, color: '#440154', fixed: true &#125;,
     &#123; position: 50, color: '#21918c' &#125;,
@@ -32,11 +33,12 @@ export class AppComponent &#123;
       <textarea><slider [(value)]="volume" />
 <slider [(value)]="range" collision="push" />
 <slider [min]="-50" [max]="50" [anchors]="[0]" [(value)]="balance" />
-<slider [(value)]="palette" editable size="m" /></textarea>
+<range-slider [(value)]="hours" editable />
+<palette-slider [(value)]="palette" editable size="m" /></textarea>
     </interactive-code>
     <p>
-      The shape of the value sets the kind of slider: a number has one handle, an array of numbers one handle each,
-      an array of <code>&#123; position, color, fixed? &#125;</code> is a palette. Changes apply at once, as M3 asks; <code>(changeEnd)</code> tells when a drag or a key ends.
+      Three components on one core: <code>slider</code> for numbers (one handle per number), <code>range-slider</code> for several ranges,
+      <code>palette-slider</code> for color stops. Changes apply at once, as M3 asks; <code>(changeEnd)</code> tells when a drag or a key ends.
     </p>
   </article>
 
@@ -52,7 +54,8 @@ export class AppComponent &#123;
         <tbody>
           <tr><td><code>block</code></td><td>stops against its neighbors.</td></tr>
           <tr><td><code>push</code></td><td>pushes the neighbors it meets; they come back as it returns, until the drag ends.</td></tr>
-          <tr><td><code>push-pull</code></td><td>pushes and pulls them all: the handles move together, gaps kept, and pile up at both ends.</td></tr>
+          <tr><td><code>move</code></td><td>moves them all: the handles move together, gaps kept, and pile up at both ends. A range set by its ends, then moved as a whole.</td></tr>
+          <tr><td><code>flex</code></td><td>flexes them: those before it stretch or squeeze, those after it too, each keeping its share of the space, like an elastic held at both ends and at each anchor.</td></tr>
         </tbody>
       </table>
     </div>
@@ -65,10 +68,10 @@ export class AppComponent &#123;
       <table class="api-table">
         <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td><code>value</code></td><td><code>number | number[] | PaletteStop[]</code></td><td><code>null</code></td><td>One handle, one per number, or one per stop that is not fixed. Model: <code>[(value)]</code>.</td></tr>
+          <tr><td><code>value</code></td><td><code>number | number[]</code></td><td><code>null</code></td><td>One handle, or one per number. Model: <code>[(value)]</code>.</td></tr>
           <tr><td><code>min</code>, <code>max</code>, <code>step</code></td><td><code>number</code></td><td>0, 100, 1</td><td>Range and step; a step of 0 is continuous.</td></tr>
-          <tr><td><code>anchors</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>Fixed, invisible points the active track starts from.</td></tr>
-          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'push-pull'</code></td><td><code>'block'</code></td><td>How a dragged handle meets its neighbors.</td></tr>
+          <tr><td><code>anchors</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>Fixed, invisible points the active track starts from; they hold the elastic in <code>flex</code> mode.</td></tr>
+          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'move' | 'flex'</code></td><td><code>'block'</code></td><td>How a dragged handle meets its neighbors.</td></tr>
           <tr><td><code>minDistance</code></td><td><code>number</code></td><td>0</td><td>Smallest distance kept between two handles.</td></tr>
           <tr><td><code>size</code></td><td><code>'xs' | 's' | 'm' | 'l' | 'xl'</code></td><td><code>'xs'</code></td><td>Track thickness: 16, 24, 40, 56 or 96dp. XS is the baseline slider; the others are M3 Expressive.</td></tr>
           <tr><td><code>orientation</code></td><td><code>'horizontal' | 'vertical'</code></td><td><code>'horizontal'</code></td><td>Vertical sliders are 240px tall (<code>--slider-length</code>).</td></tr>
@@ -76,8 +79,7 @@ export class AppComponent &#123;
           <tr><td><code>valueIndicator</code></td><td><code>'auto' | 'always' | 'never'</code></td><td><code>'auto'</code></td><td>The value above the handle: while dragged or focused from the keyboard, always, or never.</td></tr>
           <tr><td><code>displayWith</code></td><td><code>(value: number) =&gt; string</code></td><td>—</td><td>Text of a value: <code>v =&gt; v + '%'</code>.</td></tr>
           <tr><td><code>editable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Click the track to add a handle; drag one off the track or press <kbd>Delete</kbd> to remove it.</td></tr>
-          <tr><td><code>minHandles</code>, <code>maxHandles</code></td><td><code>number</code></td><td>1 (0 for a palette), ∞</td><td>Limits of an editable slider.</td></tr>
-          <tr><td><code>colorPicker</code></td><td><code>'builtin' | 'none'</code></td><td><code>'builtin'</code></td><td>A palette swatch opens the slider's color picker, or emits <code>(colorRequest)</code> for the page's own.</td></tr>
+          <tr><td><code>minHandles</code>, <code>maxHandles</code></td><td><code>number</code></td><td>1, ∞</td><td>Limits of an editable slider.</td></tr>
           <tr><td><code>trackBackground</code></td><td><code>string</code></td><td>—</td><td>A CSS background along the track instead of the active and inactive colors (a hue scale…).</td></tr>
           <tr><td><code>handleLabels</code></td><td><code>string[]</code></td><td>—</td><td>Accessible name of each handle.</td></tr>
           <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Also disabled by a disabled form control.</td></tr>
@@ -89,11 +91,47 @@ export class AppComponent &#123;
         <thead><tr><th>Output / member</th><th>Type</th><th>Description</th></tr></thead>
         <tbody>
           <tr><td><code>(changeEnd)</code></td><td><code>SliderValue</code></td><td>A drag or a key ended: the value it left.</td></tr>
-          <tr><td><code>(colorRequest)</code></td><td><code>&#123; index, stop, setColor(color) &#125;</code></td><td>With <code>colorPicker="none"</code>: a swatch was clicked.</td></tr>
-          <tr><td><code>addHandle(value)</code>, <code>removeHandle(index)</code>, <code>setColor(index, color)</code>, <code>openPicker(index)</code></td><td>methods</td><td>The same, from code.</td></tr>
+          <tr><td><code>addHandle(value)</code>, <code>removeHandle(index)</code></td><td>methods</td><td>The same as editing, from code.</td></tr>
         </tbody>
       </table>
     </div>
+  </article>
+
+  <article class="doc-section">
+    <h3>API — <code>range-slider</code></h3>
+    <p>Several ranges on one track: drag an end to set a range, drag its body (or focus it and use the arrows) to move it. Ends never cross. Also <code>min</code>, <code>max</code>, <code>step</code>, <code>size</code>, <code>orientation</code>, <code>ticks</code>, <code>valueIndicator</code>, <code>displayWith</code>, <code>disabled</code>.</p>
+    <div class="api-table-wrapper">
+      <table class="api-table">
+        <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>value</code></td><td><code>[number, number][]</code></td><td><code>null</code></td><td>The ranges, start and end each. Model: <code>[(value)]</code>; also forms.</td></tr>
+          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'move'</code></td><td><code>'block'</code></td><td>A dragged range stops at its neighbors, pushes them, or all ranges move.</td></tr>
+          <tr><td><code>minDistance</code></td><td><code>number</code></td><td>0</td><td>Smallest distance between two ends.</td></tr>
+          <tr><td><code>editable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Click the free track to add a range; drag a body off the track or press <kbd>Delete</kbd> to remove it.</td></tr>
+          <tr><td><code>newRangeWidth</code></td><td><code>number</code></td><td>a tenth of the track</td><td>Width of a range added by a click, within the free space.</td></tr>
+          <tr><td><code>minRanges</code>, <code>maxRanges</code></td><td><code>number</code></td><td>1, ∞</td><td>Limits of an editable range slider.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>(changeEnd)</code>, <code>addRange(value)</code>, <code>removeRange(index)</code>.</p>
+  </article>
+
+  <article class="doc-section">
+    <h3>API — <code>palette-slider</code></h3>
+    <p>Color stops on a track that shows their gradient. Also the inputs of <code>slider</code> but <code>anchors</code>: fixed stops are its anchors.</p>
+    <div class="api-table-wrapper">
+      <table class="api-table">
+        <thead><tr><th>Input / output</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>value</code></td><td><code>PaletteStop[]</code></td><td><code>null</code></td><td><code>&#123; position, color, fixed? &#125;</code>: a handle per stop that is not fixed. Model: <code>[(value)]</code>.</td></tr>
+          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'move' | 'flex'</code></td><td><code>'block'</code></td><td>As for <code>slider</code>; the fixed stops hold the elastic.</td></tr>
+          <tr><td><code>editable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Click the track to add a stop, with the palette's color there; drag one off or press <kbd>Delete</kbd> to remove it.</td></tr>
+          <tr><td><code>colorPicker</code></td><td><code>'builtin' | 'none'</code></td><td><code>'builtin'</code></td><td>A swatch opens the built-in picker, or emits <code>(colorRequest)</code> for the page's own.</td></tr>
+          <tr><td><code>(colorRequest)</code></td><td><code>&#123; index, stop, setColor(color) &#125;</code></td><td></td><td>With <code>colorPicker="none"</code>: a swatch was clicked (or <kbd>Enter</kbd> pressed).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>(changeEnd)</code>, <code>addStop(position)</code>, <code>removeStop(index)</code>, <code>setColor(index, color)</code>, <code>openPicker(index)</code>.</p>
   </article>
 
   <article class="doc-section">

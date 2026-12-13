@@ -1,6 +1,6 @@
 import { mixOklch, parseColor, toHex, toOklchString } from './color';
 import { paletteColorAt, paletteColors, paletteGradient } from './palette';
-import { moveHandle, nearestHandle, snap } from './values';
+import { moveHandle, moveRange, nearestHandle, snap } from './values';
 
 describe('snap', () => {
   it('rounds to the step from min, and keeps max reachable', () => {
@@ -34,11 +34,31 @@ describe('moveHandle', () => {
     expect(moveHandle([20, 50, 80], 0, 100, { ...range, collision: 'push', gap: 10 })).toEqual([80, 90, 100]);
   });
 
-  it('pushes and pulls every handle, gaps kept, piling up at the ends', () => {
+  it('moves every handle together, gaps kept, piling up at the ends', () => {
     const start = [20, 50, 80];
-    expect(moveHandle(start, 1, 60, { ...range, collision: 'push-pull', start })).toEqual([30, 60, 90]);
-    expect(moveHandle(start, 1, 95, { ...range, collision: 'push-pull', start })).toEqual([65, 95, 100]);
-    expect(moveHandle(start, 2, 0, { ...range, collision: 'push-pull', start, gap: 5 })).toEqual([0, 5, 10]);
+    expect(moveHandle(start, 1, 60, { ...range, collision: 'move', start })).toEqual([30, 60, 90]);
+    expect(moveHandle(start, 1, 95, { ...range, collision: 'move', start })).toEqual([65, 95, 100]);
+    expect(moveHandle(start, 2, 0, { ...range, collision: 'move', start, gap: 5 })).toEqual([0, 5, 10]);
+  });
+
+  it('flexes: stretches on one side, squeezes on the other, keeping the proportions', () => {
+    const start = [20, 50, 80];
+    expect(moveHandle(start, 1, 60, { ...range, collision: 'flex', start })).toEqual([24, 60, 84]);
+    expect(moveHandle(start, 1, 25, { ...range, collision: 'flex', start })).toEqual([10, 25, 70]);
+    // The elastic is held at the anchors: only the handles between them move.
+    const pinned = moveHandle([10, 30, 60, 90], 1, 40, { ...range, collision: 'flex', start: [10, 30, 60, 90], pins: [50] });
+    expect(pinned).toEqual([40 / 3, 40, 60, 90]);
+    // It never crosses the pins nor the gap.
+    expect(moveHandle(start, 1, 100, { ...range, collision: 'flex', start, gap: 10 })).toEqual([36, 90, 100]);
+  });
+
+  it('moves a whole range: blocked by, pushing, or with its neighbors', () => {
+    const ranges: [number, number][] = [[10, 20], [40, 60], [80, 90]];
+    const options = { min: 0, max: 100 };
+    expect(moveRange(ranges, 1, 30, { ...options, collision: 'block' })).toEqual([[10, 20], [60, 80], [80, 90]]);
+    expect(moveRange(ranges, 1, 30, { ...options, collision: 'push' })).toEqual([[10, 20], [70, 90], [90, 100]]);
+    expect(moveRange(ranges, 1, 30, { ...options, collision: 'push', gap: 5 })).toEqual([[10, 20], [65, 85], [90, 100]]);
+    expect(moveRange(ranges, 1, -30, { ...options, collision: 'move' })).toEqual([[0, 10], [30, 50], [70, 80]]);
   });
 
   it('finds the nearest handle', () => {

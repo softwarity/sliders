@@ -1,0 +1,256 @@
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, computed, forwardRef, input, model, numberAttribute, output, signal } from '@angular/core';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+import { SliderBase } from './slider-base';
+import { SliderCore } from './slider-core';
+import type { CoreDrag, CoreHandle, CoreKey, CorePress, CoreRelease, CoreSpan } from './slider-core';
+import { clamp, moveHandle, moveRange, nearestHandle } from './values';
+
+/** A range: its start and its end. */
+export type SliderRange = [number, number];
+
+/** How a dragged range meets the others: stops, pushes them, or all move together. */
+export type RangeCollision = 'block' | 'push' | 'move';
+
+/**
+ * Several ranges on one track: drag an end to set a range, drag its body to move it.
+ *
+ * ```html
+ * <range-slider [(value)]="hours" />                  <!-- [[8, 12], [14, 18]] -->
+ * <range-slider [(value)]="hours" collision="push" editable />
+ * ```
+ */
+@Component({
+  selector: 'range-slider',
+  exportAs: 'rangeSlider',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  imports: [SliderCore],
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => RangeSlider), multi: true }],
+  template: `
+    <slider-core
+      [min]="min()" [max]="max()" [step]="step()" [size]="size()" [orientation]="orientation()"
+      [ticks]="ticks()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
+      [handles]="coreHandles()" [spans]="spans()"
+      [dragging]="draggingHandle()" [removing]="null"
+      (press)="onPress($event)" (drag)="onDrag($event)" (release)="onRelease($event)"
+      (key)="onKey($event)" (touched)="onTouched()" />
+  `,
+})
+export class RangeSlider extends SliderBase<SliderRange[] | null> {
+  /** The ranges, `[start, end]` each, sorted and apart. Model: `[(value)]`; also `ngModel` and forms. */
+  readonly value = model<SliderRange[] | null>(null);
+  /** A dragged range stops at its neighbors, pushes them, or all ranges move. An end never crosses another. */
+  readonly collision = input<RangeCollision>('block');
+  /** Smallest distance between two ends (within a range and between ranges). */
+  readonly minDistance = input(0, { transform: numberAttribute });
+  /** Click the track to add a range; drag one off the track or press Delete to remove it. */
+  readonly editable = input(false, { transform: booleanAttribute });
+  /** Width of a range added by a click; a tenth of the track by default. */
+  readonly newRangeWidth = input<number | null, unknown>(null, { transform: (v: unknown) => (v == null || v === '' ? null : numberAttribute(v)) });
+  readonly minRanges = input(1, { transform: numberAttribute });
+  readonly maxRanges = input(Infinity, { transform: numberAttribute });
+
+  /** A drag or a keyboard change ended: the value it left. */
+  readonly changeEnd = output<SliderRange[] | null>();
+
+  /** The ranges, sorted, each start before its end. */
+  readonly ranges = computed<SliderRange[]>(() => {
+    const value = this.value() ?? [];
+    return value
+      .map(([a, b]) => (a <= b ? [a, b] : [b, a]) as SliderRange)
+      .sort((x, y) => x[0] - y[0]);
+  });
+
+  private readonly ends = computed(() => this.ranges().flat());
+  private readonly drag = signal<{ kind: 'handle' | 'body'; index: number } | null>(null);
+  private readonly removing = signal(false);
+  protected readonly draggingHandle = computed(() => (this.drag()?.kind === 'handle' ? this.drag()!.index : null));
+  private dragStart: SliderRange[] = [];
+
+  protected readonly coreHandles = computed<CoreHandle[]>(() => {
+    const ranges = this.ranges();
+    const labels = this.handleLabels();
+    const texts = this.texts();
+    const removed = this.removing() ? this.drag()?.index : null;
+    return ranges.flatMap(([a, b], i) =>
+      i === removed
+        ? []
+        : [a, b].map((value, end) => {
+            const text = this.format(value);
+            const label = labels?.[i * 2 + end] ?? (end ? texts.rangeEndLabel(i, ranges.length) : texts.rangeStartLabel(i, ranges.length));
+            return { value, text, valueText: text, label };
+          }),
+    );
+  });
+
+  protected readonly spans = computed<CoreSpan[]>(() => {
+    const ranges = this.ranges();
+    const texts = this.texts();
+    const removed = this.removing() ? this.drag()?.index : null;
+    return ranges
+      .filter((_, i) => i !== removed)
+      .map(([from, to], i) => ({
+        from,
+        to,
+        movable: true,
+        label: texts.rangeLabel(i, ranges.length),
+        valueText: texts.rangeText(this.format(from), this.format(to)),
+      }));
+  });
+
+  writeValue(value: SliderRange[] | null): void {
+    this.value.set(value);
+  }
+
+  private commit(ranges: SliderRange[]): void {
+    const next = ranges.map(([a, b]) => [this.snapValue(a), this.snapValue(b)] as SliderRange);
+    this.value.set(next);
+    this.onChange(next);
+  }
+
+  private toRanges(ends: number[]): SliderRange[] {
+    const out: SliderRange[] = [];
+    for (let i = 0; i < ends.length; i += 2) {
+      out.push([ends[i], ends[i + 1]]);
+    }
+    return out;
+  }
+
+  /** Moves end `index` (two per range); ends never cross. */
+  private moveEnd(index: number, target: number, start?: SliderRange[]): void {
+    const collision = this.collision() === 'push' ? 'push' : 'block';
+    const ends = moveHandle(this.ends(), index, this.snapValue(target), {
+      min: this.min(),
+      max: this.max(),
+      collision,
+      gap: this.minDistance(),
+      start: start?.flat(),
+    });
+    this.commit(this.toRanges(ends));
+  }
+
+  private moveBody(index: number, delta: number, start: SliderRange[]): void {
+    this.commit(moveRange(start, index, delta, { min: this.min(), max: this.max(), collision: this.collision(), gap: this.minDistance() }));
+  }
+
+  /** Adds a range around `value`, in the free space there; returns its index, or -1 without room. */
+  addRange(value: number): number {
+    const ranges = this.ranges();
+    if (ranges.length >= this.maxRanges()) {
+      return -1;
+    }
+    const gap = this.minDistance();
+    const index = ranges.filter(([a]) => a < value).length;
+    const lo = index > 0 ? ranges[index - 1][1] + gap : this.min();
+    const hi = index < ranges.length ? ranges[index][0] - gap : this.max();
+    const width = Math.min(this.newRangeWidth() ?? (this.max() - this.min()) / 10, hi - lo);
+    if (width <= 0 || width < gap) {
+      return -1;
+    }
+    const start = clamp(value - width / 2, lo, hi - width);
+    const next = [...ranges];
+    next.splice(index, 0, [start, start + width]);
+    this.commit(next);
+    return index;
+  }
+
+  removeRange(index: number): void {
+    const ranges = this.ranges();
+    if (index >= 0 && index < ranges.length) {
+      this.commit(ranges.filter((_, i) => i !== index));
+    }
+  }
+
+  private canRemove(): boolean {
+    return this.editable() && this.ranges().length > this.minRanges();
+  }
+
+  protected onPress({ target, value }: CorePress): void {
+    this.dragStart = this.ranges();
+    if (target.kind === 'handle') {
+      this.drag.set({ kind: 'handle', index: target.index });
+      this.core().focusHandle(target.index);
+      return;
+    }
+    if (target.kind === 'span') {
+      this.drag.set({ kind: 'body', index: target.index });
+      return;
+    }
+    if (this.editable()) {
+      // A press on the free track adds a range there, which the drag then moves.
+      const index = this.addRange(value);
+      if (index >= 0) {
+        this.dragStart = this.ranges();
+        this.drag.set({ kind: 'body', index });
+        this.core().focusSpan(index);
+      }
+      return;
+    }
+    // M3 "select jump": the nearest end comes to the press.
+    const index = nearestHandle(this.ends(), value);
+    this.moveEnd(index, value);
+    this.dragStart = this.ranges();
+    this.drag.set({ kind: 'handle', index });
+    this.core().focusHandle(index);
+  }
+
+  protected onDrag({ value, origin, away }: CoreDrag): void {
+    const drag = this.drag();
+    if (!drag) {
+      return;
+    }
+    if (drag.kind === 'body') {
+      this.removing.set(away && this.canRemove());
+      if (!this.removing()) {
+        this.moveBody(drag.index, value - origin, this.dragStart);
+      }
+      return;
+    }
+    this.moveEnd(drag.index, value, this.dragStart);
+  }
+
+  protected onRelease({ moved }: CoreRelease): void {
+    const drag = this.drag();
+    this.drag.set(null);
+    if (drag?.kind === 'body' && this.removing()) {
+      this.removing.set(false);
+      this.removeRange(drag.index);
+      this.changeEnd.emit(this.value());
+    } else if (moved) {
+      this.changeEnd.emit(this.value());
+    }
+  }
+
+  protected onKey({ kind, index, event }: CoreKey): void {
+    if (this.isDisabled()) {
+      return;
+    }
+    const range = kind === 'span' ? index : Math.floor(index / 2);
+    if ((event.key === 'Delete' || event.key === 'Backspace') && this.canRemove()) {
+      event.preventDefault();
+      this.removeRange(range);
+      this.changeEnd.emit(this.value());
+      return;
+    }
+    if (kind === 'span') {
+      const [a] = this.ranges()[index];
+      const target = this.keyTarget(event, a);
+      if (target === null) {
+        return;
+      }
+      event.preventDefault();
+      // Home and End bring the range to the ends of the track.
+      const delta = event.key === 'End' ? this.max() - this.ranges()[index][1] : target - a;
+      this.moveBody(index, delta, this.ranges());
+      this.changeEnd.emit(this.value());
+      return;
+    }
+    const target = this.keyTarget(event, this.ends()[index]);
+    if (target === null) {
+      return;
+    }
+    event.preventDefault();
+    this.moveEnd(index, target);
+    this.changeEnd.emit(this.value());
+  }
+}

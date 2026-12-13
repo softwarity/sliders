@@ -1,7 +1,20 @@
-// Styles of <slider>; not encapsulated, every class is prefixed with `slider`.
+// Styles of the sliders; not encapsulated, every class is prefixed with `slider`.
 // Measures and colors: M3 `md.comp.slider.*` tokens, sizes from M3 Expressive.
 
-.slider {
+slider,
+range-slider,
+palette-slider {
+  display: block;
+  min-width: 120px;
+
+  &.slider-host-vertical {
+    display: inline-block;
+    min-width: 0;
+    vertical-align: top;
+  }
+}
+
+.slider-core {
   --_sl-active: var(--slider-active-track-color, var(--mat-sys-primary, #6750a4));
   --_sl-inactive: var(--slider-inactive-track-color, var(--mat-sys-secondary-container, #e8def8));
   --_sl-handle-color: var(--slider-handle-color, var(--mat-sys-primary, #6750a4));
@@ -19,7 +32,7 @@
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 
-  &.slider-palette {
+  &.slider-swatches {
     // Room above the track for the color swatches.
     --_sl-offset: 36px;
   }
@@ -66,6 +79,20 @@
 
   .slider-gradient & {
     background-color: transparent;
+  }
+}
+
+// The body of a range: dragged to move the range, focused to move it with the arrows.
+.slider-segment-body {
+  cursor: grab;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--slider-focus-indicator-color, var(--mat-sys-secondary, #625b71));
+  }
+
+  .slider-dragging & {
+    cursor: grabbing;
   }
 }
 
@@ -119,7 +146,7 @@
     cursor: grabbing;
   }
 
-  .slider-palette & {
+  .slider-swatches & {
     background: var(--slider-palette-handle-color, var(--mat-sys-on-surface, #1d1b20));
   }
 
@@ -187,7 +214,7 @@
   white-space: nowrap;
   pointer-events: none;
 
-  .slider-palette & {
+  .slider-swatches & {
     bottom: calc(100% + 42px);
   }
 
@@ -199,7 +226,7 @@
     transform: translateY(-50%);
   }
 
-  .slider-vertical.slider-palette & {
+  .slider-vertical.slider-swatches & {
     right: calc(100% + 42px);
   }
 }

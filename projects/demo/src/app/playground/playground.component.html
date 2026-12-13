@@ -29,7 +29,7 @@
   (changeEnd)="save($event)" /></textarea>
     <code-binding key="step" type="number" min="0" max="25" step="1" [value]="step()" (change)="step.set($any($event).detail)"></code-binding>
     <code-binding key="anchors" type="select" carousel options="[],[50]" [value]="anchorsCode()" (change)="anchor.set($any($event).detail === '[50]' ? 'center' : 'none')"></code-binding>
-    <code-binding key="collision" type="select" carousel options="block,push,push-pull" [value]="collision()" (change)="collision.set($any($event).detail)"></code-binding>
+    <code-binding key="collision" type="select" carousel options="block,push,move,flex" [value]="collision()" (change)="collision.set($any($event).detail)"></code-binding>
     <code-binding key="size" type="select" options="xs,s,m,l,xl" [value]="size()" (change)="size.set($any($event).detail)"></code-binding>
     <code-binding key="orientation" type="select" carousel options="horizontal,vertical" [value]="orientation()" (change)="orientation.set($any($event).detail)"></code-binding>
     <code-binding key="valueIndicator" type="select" carousel options="auto,always,never" [value]="valueIndicator()" (change)="valueIndicator.set($any($event).detail)"></code-binding>
@@ -117,7 +117,7 @@ html &#123;
         <button matButton [class.preset-selected]="preset() === name" (click)="usePreset(name)">{{ name }}</button>
       }
     </div>
-    <slider class="palette-slider" size="m" editable [(value)]="palette" />
+    <palette-slider class="palette-slider" size="m" editable [(value)]="palette" />
     <canvas #relief class="relief" width="560" height="260" aria-label="Relief map colored with the palette" role="img"></canvas>
     <div class="legend">
       @for (color of legend(); track $index) {
@@ -164,8 +164,8 @@ html &#123;
     </div>
     <div class="gallery-card gallery-card-wide">
       <interactive-code class="gallery-card-code" language="html">
-        <textarea><!-- Three ways to meet a neighbor: drag the middle handle -->
-<slider collision="block" />  <slider collision="push" />  <slider collision="push-pull" /></textarea>
+        <textarea><!-- Four ways to meet the others: drag the middle handle -->
+<slider collision="block" />  <slider collision="push" />  <slider collision="move" />  <slider collision="flex" /></textarea>
       </interactive-code>
       <div class="gallery-card-preview collision-preview">
         @for (mode of pushModes; track mode) {
@@ -176,12 +176,20 @@ html &#123;
         }
       </div>
     </div>
+    <div class="gallery-card gallery-card-wide">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- Several ranges: drag an end to set one, its body to move it, the track to add one -->
+<range-slider [min]="0" [max]="24" [step]="0.5" collision="push" editable [displayWith]="hour" [(value)]="schedule" /></textarea>
+      </interactive-code>
+      <div class="gallery-card-preview"><range-slider size="m" [min]="0" [max]="24" [step]="0.5" collision="push" editable [displayWith]="hour" [(value)]="schedule" /></div>
+      <div class="gallery-card-result">Open {{ scheduleText() }}</div>
+    </div>
     <div class="gallery-card">
       <interactive-code class="gallery-card-code" language="html">
-        <textarea><!-- Five handles that push and pull each other -->
-<slider size="s" collision="push-pull" [(value)]="values" /></textarea>
+        <textarea><!-- A range set by its ends, moved as a whole -->
+<slider collision="move" [(value)]="timeWindow" /></textarea>
       </interactive-code>
-      <div class="gallery-card-preview"><slider size="s" collision="push-pull" [(value)]="multi" /></div>
+      <div class="gallery-card-preview"><slider collision="move" [(value)]="timeWindow" /></div>
     </div>
     <div class="gallery-card">
       <interactive-code class="gallery-card-code" language="html">
