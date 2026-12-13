@@ -1,0 +1,20 @@
+name: Publish softwarity/sliders to NPM
+run-name: ${{ github.actor }} run build on ${{ github.repository }}
+on:
+  push:
+    tags:
+      - '*'
+jobs:
+  publish-angular-lib:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > ~/.npmrc
+      - run: npm ci
+      - run: npm run build
+      - run: npm publish dist/
+
+

@@ -1,0 +1,72 @@
+{
+  "name": "@softwarity/sliders",
+  "version": "0.0.0",
+  "author": "Softwarity",
+  "license": "Apache-2.0",
+  "description": "Material Design 3 sliders for Angular: any number of handles, anchors, push and pull, five sizes, vertical, and a palette mode with oklch gradients and a built-in color picker.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/softwarity/sliders.git"
+  },
+  "homepage": "https://softwarity.github.io/sliders/",
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./sliders-theme": {
+      "sass": "./_sliders-theme.scss"
+    }
+  },
+  "keywords": [
+    "angular",
+    "material",
+    "slider",
+    "range",
+    "multi-slider",
+    "palette",
+    "gradient",
+    "color-picker",
+    "oklch",
+    "md3",
+    "m3",
+    "expressive",
+    "component"
+  ],
+  "scripts": {
+    "ng": "ng",
+    "build": "ng build sliders",
+    "build:demo": "ng build demo",
+    "start:demo": "ng serve demo",
+    "test": "ng test sliders",
+    "test:ci": "ng test sliders --watch=false"
+  },
+  "peerDependencies": {
+    "@angular/cdk": ">=22.0.0",
+    "@angular/common": ">=22.0.0",
+    "@angular/core": ">=22.0.0",
+    "@angular/forms": ">=22.0.0"
+  },
+  "dependencies": {
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.1",
+    "@angular/cdk": "^22.3.3",
+    "@angular/cli": "^22.3.1",
+    "@angular/common": "^22.3.3",
+    "@angular/compiler": "^22.3.3",
+    "@angular/compiler-cli": "^22.3.3",
+    "@angular/core": "^22.3.3",
+    "@angular/forms": "^22.3.3",
+    "@angular/material": "^22.3.3",
+    "@angular/platform-browser": "^22.3.3",
+    "@angular/router": "^22.3.3",
+    "@softwarity/interactive-code": "^1.1.1",
+    "jsdom": "^31.0.0",
+    "rxjs": "~7.8.2",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  },
+  "sideEffects": false
+}

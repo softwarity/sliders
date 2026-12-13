@@ -1,0 +1,118 @@
+.doc-section {
+  margin-bottom: 32px;
+
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0 0 12px 0;
+    color: var(--text-primary);
+  }
+
+  h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 16px 0 8px 0;
+    color: var(--text-primary);
+  }
+
+  p {
+    color: var(--text-secondary);
+    margin: 0 0 12px 0;
+    line-height: 1.6;
+  }
+
+  ul.feature-list {
+    color: var(--text-secondary);
+    margin: 0 0 16px 0;
+    padding-left: 24px;
+
+    li {
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+  }
+}
+
+// API Table
+.api-table-wrapper {
+  overflow-x: auto;
+  margin-bottom: 16px;
+}
+
+.api-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  overflow: hidden;
+
+  th, td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  th {
+    background-color: rgba(0, 0, 0, 0.2);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  td {
+    color: var(--text-secondary);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+// Info box
+.info-box {
+  background: var(--mat-sys-surface-container, var(--bg-secondary));
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent-blue);
+  border-radius: 4px;
+  padding: 16px;
+  margin: 16px 0;
+
+  h4 {
+    margin: 0 0 8px 0;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+  }
+
+  p {
+    margin: 0 0 8px 0;
+    font-size: 0.9rem;
+  }
+
+  ul {
+    margin: 0 0 12px 0;
+    padding-left: 20px;
+
+    li {
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: var(--text-secondary);
+    }
+  }
+
+  pre {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 1px 6px;
+  border: 1px solid var(--border-color);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg-primary);
+  font: 0.85em/1.4 ui-monospace, monospace;
+  text-align: center;
+}

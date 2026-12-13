@@ -1,0 +1,24 @@
+import { InjectionToken, Provider } from '@angular/core';
+import type { SliderCollision } from './values';
+
+/** Track thickness: XS 16, S 24, M 40, L 56, XL 96 (dp). */
+export type SliderSize = 'xs' | 's' | 'm' | 'l' | 'xl';
+export type SliderOrientation = 'horizontal' | 'vertical';
+/** When the value shows above the handle. */
+export type SliderValueIndicator = 'auto' | 'always' | 'never';
+/** Who picks a palette color: the slider's own picker, or the page (`colorRequest`). */
+export type SliderColorPickerMode = 'builtin' | 'none';
+
+/** Defaults of every slider of the application. */
+export interface SlidersOptions {
+  size?: SliderSize;
+  collision?: SliderCollision;
+  valueIndicator?: SliderValueIndicator;
+  colorPicker?: SliderColorPickerMode;
+}
+
+export const SLIDERS_DEFAULT_OPTIONS = new InjectionToken<SlidersOptions>('SLIDERS_DEFAULT_OPTIONS');
+
+export function provideSlidersOptions(options: SlidersOptions): Provider {
+  return { provide: SLIDERS_DEFAULT_OPTIONS, useValue: options };
+}

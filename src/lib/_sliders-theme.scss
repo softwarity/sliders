@@ -1,0 +1,44 @@
+@use 'sass:map';
+
+/// Tokens of @softwarity/sliders, named after the M3 `md.comp.slider.*` tokens. Each one defaults to
+/// the Material 3 system token in the comment, so a `mat.theme()` is enough; override only what
+/// should differ.
+$tokens: (
+  active-track-color: null,                   // primary
+  inactive-track-color: null,                 // secondary-container
+  handle-color: null,                         // primary
+  palette-handle-color: null,                 // on-surface
+  stop-indicator-color: null,                 // on-secondary-container
+  stop-indicator-color-selected: null,        // on-primary
+  value-indicator-container-color: null,      // inverse-surface
+  value-indicator-label-color: null,          // inverse-on-surface
+  value-indicator-label-font: null,           // label-large
+  focus-indicator-color: null,                // secondary
+  swatch-outline-color: null,                 // surface
+  color-picker-container-color: null,         // surface-container-high
+  color-picker-container-shape: null,         // corner-large (16px)
+  length: null,                               // 240px (vertical sliders)
+);
+
+/// Overrides slider tokens, as `mat.*-overrides()` do for Material components.
+///
+/// @param {Map} $overrides - tokens to change, by name (see `$tokens`).
+///
+/// @example
+///   @use '@softwarity/sliders/sliders-theme' as sliders;
+///
+///   :root {
+///     @include sliders.overrides((
+///       active-track-color: #006a6a,
+///     ));
+///   }
+@mixin overrides($overrides: ()) {
+  @each $name, $value in $overrides {
+    @if not map.has-key($tokens, $name) {
+      @error 'sliders: unknown token `#{$name}`. Known tokens: #{map.keys($tokens)}';
+    }
+    @if $value != null {
+      --slider-#{$name}: #{$value};
+    }
+  }
+}

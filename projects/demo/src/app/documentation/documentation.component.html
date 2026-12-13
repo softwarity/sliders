@@ -1,0 +1,159 @@
+<section class="documentation">
+  <h2>Documentation</h2>
+
+  <article class="doc-section">
+    <h3>Installation</h3>
+    <interactive-code language="shell">
+      <textarea>npm install @softwarity/sliders</textarea>
+    </interactive-code>
+    <p>Requires Angular 22 or later and the Angular CDK (the color picker opens in an overlay). With <code>mat.theme()</code> the sliders follow its colors and fonts.</p>
+  </article>
+
+  <article class="doc-section">
+    <h3>Usage</h3>
+    <interactive-code language="typescript">
+      <textarea>import { Slider } from '@softwarity/sliders';
+
+@Component(&#123;
+  imports: [Slider],
+  templateUrl: './app.component.html'
+&#125;)
+export class AppComponent &#123;
+  volume = signal(40);
+  range = signal([25, 75]);
+  palette = signal([
+    &#123; position: 0, color: '#440154', fixed: true &#125;,
+    &#123; position: 50, color: '#21918c' &#125;,
+    &#123; position: 100, color: '#fde725', fixed: true &#125;,
+  ]);
+&#125;</textarea>
+    </interactive-code>
+    <interactive-code language="html">
+      <textarea><slider [(value)]="volume" />
+<slider [(value)]="range" collision="push" />
+<slider [min]="-50" [max]="50" [anchors]="[0]" [(value)]="balance" />
+<slider [(value)]="palette" editable size="m" /></textarea>
+    </interactive-code>
+    <p>
+      The shape of the value sets the kind of slider: a number has one handle, an array of numbers one handle each,
+      an array of <code>&#123; position, color, fixed? &#125;</code> is a palette. Changes apply at once, as M3 asks; <code>(changeEnd)</code> tells when a drag or a key ends.
+    </p>
+  </article>
+
+  <article class="doc-section">
+    <h3>Handles, anchors and collisions</h3>
+    <p>
+      The M3 variants are combinations of handles and anchors. The active track runs from the lowest to the highest point, handles and anchors together:
+      one handle alone is a standard slider, two a range, an anchor in the middle a centered slider. Anchors cannot be dragged; handles cross them.
+    </p>
+    <div class="api-table-wrapper">
+      <table class="api-table">
+        <thead><tr><th><code>collision</code></th><th>A dragged handle…</th></tr></thead>
+        <tbody>
+          <tr><td><code>block</code></td><td>stops against its neighbors.</td></tr>
+          <tr><td><code>push</code></td><td>pushes the neighbors it meets; they come back as it returns, until the drag ends.</td></tr>
+          <tr><td><code>push-pull</code></td><td>pushes and pulls them all: the handles move together, gaps kept, and pile up at both ends.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="doc-section">
+    <h3>API — <code>slider</code></h3>
+    <p>A <code>ControlValueAccessor</code>: <code>[(value)]</code>, <code>ngModel</code> or a form control.</p>
+    <div class="api-table-wrapper">
+      <table class="api-table">
+        <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>value</code></td><td><code>number | number[] | PaletteStop[]</code></td><td><code>null</code></td><td>One handle, one per number, or one per stop that is not fixed. Model: <code>[(value)]</code>.</td></tr>
+          <tr><td><code>min</code>, <code>max</code>, <code>step</code></td><td><code>number</code></td><td>0, 100, 1</td><td>Range and step; a step of 0 is continuous.</td></tr>
+          <tr><td><code>anchors</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>Fixed, invisible points the active track starts from.</td></tr>
+          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'push-pull'</code></td><td><code>'block'</code></td><td>How a dragged handle meets its neighbors.</td></tr>
+          <tr><td><code>minDistance</code></td><td><code>number</code></td><td>0</td><td>Smallest distance kept between two handles.</td></tr>
+          <tr><td><code>size</code></td><td><code>'xs' | 's' | 'm' | 'l' | 'xl'</code></td><td><code>'xs'</code></td><td>Track thickness: 16, 24, 40, 56 or 96dp. XS is the baseline slider; the others are M3 Expressive.</td></tr>
+          <tr><td><code>orientation</code></td><td><code>'horizontal' | 'vertical'</code></td><td><code>'horizontal'</code></td><td>Vertical sliders are 240px tall (<code>--slider-length</code>).</td></tr>
+          <tr><td><code>ticks</code></td><td><code>boolean</code></td><td><code>false</code></td><td>A stop indicator at each step.</td></tr>
+          <tr><td><code>valueIndicator</code></td><td><code>'auto' | 'always' | 'never'</code></td><td><code>'auto'</code></td><td>The value above the handle: while dragged or focused from the keyboard, always, or never.</td></tr>
+          <tr><td><code>displayWith</code></td><td><code>(value: number) =&gt; string</code></td><td>—</td><td>Text of a value: <code>v =&gt; v + '%'</code>.</td></tr>
+          <tr><td><code>editable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Click the track to add a handle; drag one off the track or press <kbd>Delete</kbd> to remove it.</td></tr>
+          <tr><td><code>minHandles</code>, <code>maxHandles</code></td><td><code>number</code></td><td>1 (0 for a palette), ∞</td><td>Limits of an editable slider.</td></tr>
+          <tr><td><code>colorPicker</code></td><td><code>'builtin' | 'none'</code></td><td><code>'builtin'</code></td><td>A palette swatch opens the slider's color picker, or emits <code>(colorRequest)</code> for the page's own.</td></tr>
+          <tr><td><code>trackBackground</code></td><td><code>string</code></td><td>—</td><td>A CSS background along the track instead of the active and inactive colors (a hue scale…).</td></tr>
+          <tr><td><code>handleLabels</code></td><td><code>string[]</code></td><td>—</td><td>Accessible name of each handle.</td></tr>
+          <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Also disabled by a disabled form control.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="api-table-wrapper">
+      <table class="api-table">
+        <thead><tr><th>Output / member</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>(changeEnd)</code></td><td><code>SliderValue</code></td><td>A drag or a key ended: the value it left.</td></tr>
+          <tr><td><code>(colorRequest)</code></td><td><code>&#123; index, stop, setColor(color) &#125;</code></td><td>With <code>colorPicker="none"</code>: a swatch was clicked.</td></tr>
+          <tr><td><code>addHandle(value)</code>, <code>removeHandle(index)</code>, <code>setColor(index, color)</code>, <code>openPicker(index)</code></td><td>methods</td><td>The same, from code.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="doc-section">
+    <h3>Palettes</h3>
+    <p>
+      A palette is an array of <code>&#123; position, color, fixed? &#125;</code>; colors are any CSS colors, mixed in OKLCH along the shorter hue arc, as CSS <code>in oklch</code> gradients do.
+      Fixed stops (the start, the end, a middle white) are anchors with a color. The helpers work without the slider:
+    </p>
+    <interactive-code language="typescript">
+      <textarea>import &#123; paletteGradient, paletteColorAt, paletteColors &#125; from '@softwarity/sliders';
+
+element.style.background = paletteGradient(stops);              // linear-gradient(in oklch to right, …)
+paletteGradient(stops, &#123; space: 'srgb', direction: 'to top' &#125;);  // sampled sRGB stops, for older browsers
+paletteColorAt(stops, 37);                                       // '#2f8f6b': the color at 37
+paletteColors(stops, 256);                                       // a lookup table, for a canvas or a chart</textarea>
+    </interactive-code>
+    <p><code>&lt;slider-color-picker [(color)]&gt;</code> is the picker the palette opens, usable on its own.</p>
+  </article>
+
+  <article class="doc-section">
+    <h3>Keyboard</h3>
+    <div class="api-table-wrapper">
+      <table class="api-table">
+        <thead><tr><th>Key</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Tab</kbd></td><td>Focuses each handle in turn.</td></tr>
+          <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>One step; with <kbd>Shift</kbd>, a tenth of the range.</td></tr>
+          <tr><td><kbd>Page Up</kbd> <kbd>Page Down</kbd> <kbd>Home</kbd> <kbd>End</kbd></td><td>A tenth of the range; the minimum, the maximum.</td></tr>
+          <tr><td><kbd>Delete</kbd> <kbd>Insert</kbd></td><td>Editable: removes the handle; adds one after it.</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td>Palette: picks the stop's color.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="doc-section">
+    <h3>Defaults and texts</h3>
+    <interactive-code language="typescript">
+      <textarea>providers: [
+  provideSlidersOptions(&#123; size: 'm', collision: 'push' &#125;),
+  &#123; provide: SlidersIntl, useClass: MySlidersIntl &#125;, // handleLabel, stopLabel, color picker texts
+]</textarea>
+    </interactive-code>
+  </article>
+
+  <article class="doc-section">
+    <h3>Theme tokens</h3>
+    <p>
+      Named after the M3 <code>md.comp.slider</code> tokens. Each falls back to its Material 3 system token, so <code>mat.theme()</code> is enough.
+      Override some with the SCSS mixin (shown in the playground) or as CSS variables <code>--slider-&lt;token&gt;</code>.
+    </p>
+    <div class="api-table-wrapper">
+      <table class="api-table">
+        <thead><tr><th>Token</th><th>Default</th></tr></thead>
+        <tbody>
+          @for (t of tokens; track t[0]) {
+            <tr><td><code>{{ t[0] }}</code></td><td>{{ t[1] }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>

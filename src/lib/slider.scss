@@ -1,0 +1,221 @@
+// Styles of <slider>; not encapsulated, every class is prefixed with `slider`.
+// Measures and colors: M3 `md.comp.slider.*` tokens, sizes from M3 Expressive.
+
+.slider {
+  --_sl-active: var(--slider-active-track-color, var(--mat-sys-primary, #6750a4));
+  --_sl-inactive: var(--slider-inactive-track-color, var(--mat-sys-secondary-container, #e8def8));
+  --_sl-handle-color: var(--slider-handle-color, var(--mat-sys-primary, #6750a4));
+  --_sl-stop: var(--slider-stop-indicator-color, var(--mat-sys-on-secondary-container, #4a4458));
+  --_sl-stop-selected: var(--slider-stop-indicator-color-selected, var(--mat-sys-on-primary, #ffffff));
+  --_sl-box: max(var(--_sl-handle), 48px);
+  --_sl-offset: 0px;
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  min-width: 120px;
+  height: calc(var(--_sl-box) + var(--_sl-offset));
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &.slider-palette {
+    // Room above the track for the color swatches.
+    --_sl-offset: 36px;
+  }
+}
+
+.slider-vertical {
+  display: inline-block;
+  min-width: 0;
+  width: calc(var(--_sl-box) + var(--_sl-offset));
+  height: var(--slider-length, 240px);
+  vertical-align: top;
+  touch-action: pan-x;
+}
+
+.slider-area {
+  position: absolute;
+  inset: var(--_sl-offset) 0 0 0;
+  cursor: pointer;
+
+  .slider-vertical & {
+    inset: 0 0 0 var(--_sl-offset);
+  }
+}
+
+.slider-segment {
+  position: absolute;
+  top: 50%;
+  height: var(--_sl-track);
+  margin-top: calc(var(--_sl-track) / -2);
+  background-color: var(--_sl-inactive);
+  background-repeat: no-repeat;
+
+  &.slider-segment-active {
+    background-color: var(--_sl-active);
+  }
+
+  .slider-vertical & {
+    top: auto;
+    left: 50%;
+    width: var(--_sl-track);
+    height: auto;
+    margin: 0 0 0 calc(var(--_sl-track) / -2);
+  }
+
+  .slider-gradient & {
+    background-color: transparent;
+  }
+}
+
+// Stop indicators: at each step with `ticks`, and at the ends of the inactive track.
+.slider-stop {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--_sl-stop);
+  pointer-events: none;
+
+  &.slider-stop-active {
+    background: var(--_sl-stop-selected);
+  }
+
+  .slider-vertical & {
+    left: 50%;
+  }
+}
+
+.slider-handle {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: var(--_sl-handle);
+  margin: calc(var(--_sl-handle) / -2) 0 0 -2px;
+  border-radius: 2px;
+  background: var(--_sl-handle-color);
+  outline: none;
+  cursor: grab;
+  // The handle narrows when pressed or focused.
+  transition: width 100ms cubic-bezier(0.2, 0, 0, 1), margin 100ms cubic-bezier(0.2, 0, 0, 1), opacity 100ms linear;
+
+  &.slider-handle-active {
+    width: 2px;
+    margin-left: -1px;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 4px var(--slider-focus-indicator-color, var(--mat-sys-secondary, #625b71));
+  }
+
+  &.slider-handle-removing {
+    opacity: 0.38;
+  }
+
+  .slider-dragging & {
+    cursor: grabbing;
+  }
+
+  .slider-palette & {
+    background: var(--slider-palette-handle-color, var(--mat-sys-on-surface, #1d1b20));
+  }
+
+  .slider-vertical & {
+    left: 50%;
+    width: var(--_sl-handle);
+    height: 4px;
+    margin: -2px 0 0 calc(var(--_sl-handle) / -2);
+
+    &.slider-handle-active {
+      width: var(--_sl-handle);
+      height: 2px;
+      margin-top: -1px;
+      margin-left: calc(var(--_sl-handle) / -2);
+    }
+  }
+}
+
+// The color of a palette stop, above its handle; a click opens the color picker.
+.slider-swatch {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+  border: 2px solid var(--slider-swatch-outline-color, var(--mat-sys-surface, #fef7ff));
+  box-shadow: 0 0 0 1px var(--mat-sys-outline-variant, #cac4d0);
+  cursor: pointer;
+  transition: transform 100ms cubic-bezier(0.2, 0, 0, 1);
+
+  .slider-handle-active & {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 2px var(--_sl-active);
+  }
+
+  .slider-vertical & {
+    left: auto;
+    right: calc(100% + 6px);
+    bottom: auto;
+    top: 50%;
+    margin: -12px 0 0;
+  }
+}
+
+.slider-value {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 48px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--slider-value-indicator-container-color, var(--mat-sys-inverse-surface, #322f35));
+  color: var(--slider-value-indicator-label-color, var(--mat-sys-inverse-on-surface, #f5eff7));
+  font: var(--slider-value-indicator-label-font, var(--mat-sys-label-large, 500 14px / 20px Roboto, sans-serif));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+
+  .slider-palette & {
+    bottom: calc(100% + 42px);
+  }
+
+  .slider-vertical & {
+    left: auto;
+    right: calc(100% + 12px);
+    bottom: auto;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .slider-vertical.slider-palette & {
+    right: calc(100% + 42px);
+  }
+}
+
+.slider-disabled {
+  --_sl-active: color-mix(in srgb, var(--mat-sys-on-surface, #1d1b20) 38%, transparent);
+  --_sl-inactive: color-mix(in srgb, var(--mat-sys-on-surface, #1d1b20) 12%, transparent);
+  --_sl-handle-color: color-mix(in srgb, var(--mat-sys-on-surface, #1d1b20) 38%, transparent);
+  pointer-events: none;
+
+  .slider-segment {
+    opacity: 1;
+  }
+
+  &.slider-gradient .slider-segment,
+  .slider-swatch {
+    opacity: 0.38;
+  }
+}

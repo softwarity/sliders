@@ -1,0 +1,133 @@
+@use '@angular/material' as mat;
+
+// Material 3 Theme with palette switching
+html {
+  @include mat.theme((color: mat.$violet-palette));
+  color-scheme: light;
+
+  &.red {
+    @include mat.theme((color: mat.$red-palette));
+  }
+  &.green {
+    @include mat.theme((color: mat.$green-palette));
+  }
+  &.blue {
+    @include mat.theme((color: mat.$blue-palette));
+  }
+  &.yellow {
+    @include mat.theme((color: mat.$yellow-palette));
+  }
+  &.cyan {
+    @include mat.theme((color: mat.$cyan-palette));
+  }
+  &.magenta {
+    @include mat.theme((color: mat.$magenta-palette));
+  }
+  &.orange {
+    @include mat.theme((color: mat.$orange-palette));
+  }
+  &.chartreuse {
+    @include mat.theme((color: mat.$chartreuse-palette));
+  }
+  &.spring-green {
+    @include mat.theme((color: mat.$spring-green-palette));
+  }
+  &.azure {
+    @include mat.theme((color: mat.$azure-palette));
+  }
+  &.violet {
+    @include mat.theme((color: mat.$violet-palette));
+  }
+  &.rose {
+    @include mat.theme((color: mat.$rose-palette));
+  }
+
+  & body.dark-mode {
+    color-scheme: dark;
+  }
+}
+
+// Form field override for toolbar search
+mat-toolbar mat-form-field {
+  @include mat.form-field-overrides((
+    container-height: 44px,
+    container-vertical-padding: 10px,
+    // outlined-outline-width: 1px,
+  ));
+}
+
+:root {
+  --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  --bg-primary: #161b22;
+  --bg-secondary: #21262d;
+  --text-primary: #e6edf3;
+  --text-secondary: #c9d1d9;
+  --text-muted: #8b949e;
+  --accent-blue: #58a6ff;
+  --accent-green: #238636;
+  --accent-purple: #a371f7;
+  --accent-red: #f85149;
+  --border-color: #30363d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+a {
+  color: var(--accent-blue);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+code {
+  font-family: 'Courier New', Consolas, monospace;
+  background-color: var(--bg-secondary);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  color: var(--accent-blue);
+}
+
+pre {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 16px;
+  overflow-x: auto;
+  margin: 0;
+
+  code {
+    background: none;
+    padding: 0;
+    color: var(--text-secondary);
+  }
+}
+
+h2 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 0 0 24px 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+

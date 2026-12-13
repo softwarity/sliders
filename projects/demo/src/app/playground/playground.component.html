@@ -1,0 +1,223 @@
+<section class="playground">
+  <h2>Playground</h2>
+
+  <!-- index.html fragment with the color scheme toggle -->
+  <div class="code-header">
+    <span>index.html</span>
+    <button class="color-scheme-toggle" (click)="toggleColorScheme()" [title]="isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'">
+      <mat-icon>{{ isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+  </div>
+  <interactive-code class="inline-code" language="html">
+    <textarea><body class="${darkModeClass}">...</body></textarea>
+    <code-binding key="darkModeClass" type="readonly" [value]="darkModeClass()"></code-binding>
+  </interactive-code>
+
+  <!-- Template -->
+  <interactive-code language="html">
+    <textarea><slider
+  [step]="${step}"
+  [anchors]="${anchors}"
+  collision="${collision}"
+  size="${size}"
+  orientation="${orientation}"
+  valueIndicator="${valueIndicator}"
+  [ticks]="${ticks}"
+  [editable]="${editable}"
+  [disabled]="${disabled}"
+  [(value)]="values"
+  (changeEnd)="save($event)" /></textarea>
+    <code-binding key="step" type="number" min="0" max="25" step="1" [value]="step()" (change)="step.set($any($event).detail)"></code-binding>
+    <code-binding key="anchors" type="select" carousel options="[],[50]" [value]="anchorsCode()" (change)="anchor.set($any($event).detail === '[50]' ? 'center' : 'none')"></code-binding>
+    <code-binding key="collision" type="select" carousel options="block,push,push-pull" [value]="collision()" (change)="collision.set($any($event).detail)"></code-binding>
+    <code-binding key="size" type="select" options="xs,s,m,l,xl" [value]="size()" (change)="size.set($any($event).detail)"></code-binding>
+    <code-binding key="orientation" type="select" carousel options="horizontal,vertical" [value]="orientation()" (change)="orientation.set($any($event).detail)"></code-binding>
+    <code-binding key="valueIndicator" type="select" carousel options="auto,always,never" [value]="valueIndicator()" (change)="valueIndicator.set($any($event).detail)"></code-binding>
+    <code-binding key="ticks" type="boolean" [value]="ticks()" (change)="ticks.set($any($event).detail)"></code-binding>
+    <code-binding key="editable" type="boolean" [value]="editable()" (change)="editable.set($any($event).detail)"></code-binding>
+    <code-binding key="disabled" type="boolean" [value]="disabled()" (change)="disabled.set($any($event).detail)"></code-binding>
+  </interactive-code>
+
+  <!-- Live preview -->
+  <div class="preview-wrapper">
+    <div class="preview-area" [class.preview-vertical]="orientation() === 'vertical'">
+      <slider
+        [step]="step()"
+        [anchors]="anchors()"
+        [collision]="collision()"
+        [size]="size()"
+        [orientation]="orientation()"
+        [valueIndicator]="valueIndicator()"
+        [ticks]="ticks()"
+        [editable]="editable()"
+        [disabled]="disabled()"
+        [(value)]="values"
+        (changeEnd)="onEnd($event)" />
+    </div>
+    <p class="hint">
+      @if (editable()) {
+        Click the track to add a handle; drag one off the track, or focus it and press <kbd>Delete</kbd>, to remove it.
+      } @else {
+        Click the track: the nearest handle jumps there.
+      }
+    </p>
+    <div class="result-display">
+      <span class="label">value:</span>
+      <code>{{ values() | json }}</code>
+      <span class="label">changeEnd:</span>
+      <code>{{ lastEnd() }}</code>
+    </div>
+  </div>
+
+  <!-- Material theme -->
+  <interactive-code language="scss">
+    <textarea>@use '@angular/material' as mat;
+
+html &#123;
+  @include mat.theme((color: mat.$${palette}-palette));
+  color-scheme: light;
+  & body.dark-mode &#123; color-scheme: dark; &#125;
+&#125;</textarea>
+    <code-binding key="palette" type="select" options="red,green,blue,yellow,cyan,magenta,orange,chartreuse,spring-green,azure,violet,rose" [value]="selectedPalette()" (change)="selectedPalette.set($any($event).detail)"></code-binding>
+  </interactive-code>
+
+  <!-- Token overrides -->
+  <interactive-code language="scss">
+    <textarea>/* Theme tokens: each defaults to its Material 3 system token */
+@use '@softwarity/sliders/sliders-theme' as sliders;
+
+:root &#123;
+  @include sliders.overrides((
+    ${activeOn}active-track-color: light-dark(${activeLight}, ${activeDark}),
+    ${inactiveOn}inactive-track-color: light-dark(${inactiveLight}, ${inactiveDark}),
+    ${handleOn}handle-color: light-dark(${handleLight}, ${handleDark}),
+  ));
+&#125;</textarea>
+    <code-binding key="activeOn" type="comment" [value]="tokens.active.enabled()" (change)="tokens.active.enabled.set($any($event).detail)"></code-binding>
+    <code-binding key="activeLight" type="color" [value]="tokens.active.light()" (change)="tokens.active.light.set($any($event).detail)" [disabled]="!tokens.active.enabled()"></code-binding>
+    <code-binding key="activeDark" type="color" [value]="tokens.active.dark()" (change)="tokens.active.dark.set($any($event).detail)" [disabled]="!tokens.active.enabled()"></code-binding>
+    <code-binding key="inactiveOn" type="comment" [value]="tokens.inactive.enabled()" (change)="tokens.inactive.enabled.set($any($event).detail)"></code-binding>
+    <code-binding key="inactiveLight" type="color" [value]="tokens.inactive.light()" (change)="tokens.inactive.light.set($any($event).detail)" [disabled]="!tokens.inactive.enabled()"></code-binding>
+    <code-binding key="inactiveDark" type="color" [value]="tokens.inactive.dark()" (change)="tokens.inactive.dark.set($any($event).detail)" [disabled]="!tokens.inactive.enabled()"></code-binding>
+    <code-binding key="handleOn" type="comment" [value]="tokens.handle.enabled()" (change)="tokens.handle.enabled.set($any($event).detail)"></code-binding>
+    <code-binding key="handleLight" type="color" [value]="tokens.handle.light()" (change)="tokens.handle.light.set($any($event).detail)" [disabled]="!tokens.handle.enabled()"></code-binding>
+    <code-binding key="handleDark" type="color" [value]="tokens.handle.dark()" (change)="tokens.handle.dark.set($any($event).detail)" [disabled]="!tokens.handle.enabled()"></code-binding>
+  </interactive-code>
+
+  <!-- Palette -->
+  <h3 class="section-heading">Palette</h3>
+  <p class="section-intro">
+    Bound to color stops, the slider edits a palette: a gradient mixed in OKLCH. Start and end, and the white of the diverging palette, are fixed stops (anchors);
+    click the track to add a stop, drag one off to remove it, click a swatch (or focus a handle and press <kbd>Enter</kbd>) to pick its color.
+    The map below is drawn with <code>paletteColors()</code> at each change.
+  </p>
+  <div class="palette-card">
+    <div class="presets">
+      @for (name of presetNames; track name) {
+        <button matButton [class.preset-selected]="preset() === name" (click)="usePreset(name)">{{ name }}</button>
+      }
+    </div>
+    <slider class="palette-slider" size="m" editable [(value)]="palette" />
+    <canvas #relief class="relief" width="560" height="260" aria-label="Relief map colored with the palette" role="img"></canvas>
+    <div class="legend">
+      @for (color of legend(); track $index) {
+        <span class="legend-swatch" [style.background]="color" [title]="color"></span>
+      }
+    </div>
+    <interactive-code class="palette-code" language="typescript">
+      <textarea>paletteGradient(stops)  // ${css}</textarea>
+      <code-binding key="css" type="readonly" [value]="gradientCss()"></code-binding>
+    </interactive-code>
+  </div>
+
+  <!-- Variants side by side -->
+  <h3 class="section-heading">Standard, range, centered… and beyond</h3>
+  <p class="section-intro">The M3 variants are the same slider: handles and anchors. Then as many handles as needed.</p>
+  <div class="gallery">
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- Standard: one value -->
+<slider [(value)]="volume" /></textarea>
+      </interactive-code>
+      <div class="gallery-card-preview"><slider [(value)]="volume" /></div>
+    </div>
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- Range: two values -->
+<slider [(value)]="range" [minDistance]="10" /></textarea>
+      </interactive-code>
+      <div class="gallery-card-preview"><slider [(value)]="range" [minDistance]="10" /></div>
+    </div>
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- Centered: an anchor at 0 -->
+<slider [min]="-50" [max]="50" [anchors]="[0]" [(value)]="balance" /></textarea>
+      </interactive-code>
+      <div class="gallery-card-preview"><slider [min]="-50" [max]="50" [anchors]="[0]" [(value)]="balance" /></div>
+    </div>
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- Stops: snaps to each step -->
+<slider [step]="10" ticks [(value)]="stepped" /></textarea>
+      </interactive-code>
+      <div class="gallery-card-preview"><slider [step]="10" ticks [(value)]="stepped" /></div>
+    </div>
+    <div class="gallery-card gallery-card-wide">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- Three ways to meet a neighbor: drag the middle handle -->
+<slider collision="block" />  <slider collision="push" />  <slider collision="push-pull" /></textarea>
+      </interactive-code>
+      <div class="gallery-card-preview collision-preview">
+        @for (mode of pushModes; track mode) {
+          <div class="collision-cell">
+            <span class="collision-name">{{ mode }}</span>
+            <slider size="s" [collision]="mode" [value]="collided()" />
+          </div>
+        }
+      </div>
+    </div>
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- Five handles that push and pull each other -->
+<slider size="s" collision="push-pull" [(value)]="values" /></textarea>
+      </interactive-code>
+      <div class="gallery-card-preview"><slider size="s" collision="push-pull" [(value)]="multi" /></div>
+    </div>
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- Vertical, an equalizer -->
+<slider orientation="vertical" size="m" [displayWith]="decibels" /></textarea>
+      </interactive-code>
+      <div class="gallery-card-preview eq-preview">
+        @for (band of bandNames; track band; let i = $index) {
+          <div class="eq-band">
+            <slider orientation="vertical" size="m" [anchors]="[50]" [displayWith]="decibels" [value]="bands()[i]" />
+            <span>{{ band }}</span>
+          </div>
+        }
+      </div>
+    </div>
+    <div class="gallery-card gallery-card-wide">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- Five sizes: XS (baseline) to XL (M3 Expressive) -->
+<slider size="xs" />  <slider size="s" />  <slider size="m" />  <slider size="l" />  <slider size="xl" /></textarea>
+      </interactive-code>
+      <div class="gallery-card-preview sizes-preview">
+        @for (s of sizes; track s) {
+          <div class="size-row"><span class="collision-name">{{ s }}</span><slider [size]="s" [displayWith]="percent" [(value)]="sized" /></div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Color picker alone -->
+  <h3 class="section-heading">The color picker, on its own</h3>
+  <p class="section-intro">Three sliders in OKLCH, each track showing the colors it reaches; hex input, and the eyedropper where the browser has one.</p>
+  <div class="preview-wrapper picker-preview">
+    <slider-color-picker [(color)]="pickerColor" />
+    <div class="picker-result">
+      <span class="picker-swatch" [style.background]="pickerColor()"></span>
+      <code>{{ pickerColor() }}</code>
+    </div>
+  </div>
+</section>
