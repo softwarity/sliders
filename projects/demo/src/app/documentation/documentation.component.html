@@ -63,17 +63,17 @@ export class AppComponent &#123;
   <article class="doc-section">
     <h3>Scales</h3>
     <p>
-      <code>scale</code> spreads the values along the track (<code>slider</code> and <code>range-slider</code>): <code>'log'</code> for distances, frequencies or prices,
-      or any function, increasing or decreasing. Values, <code>step</code>, <code>ticks</code> and the arrow keys stay in values; Page Up / Down and the drag follow the track.
+      <code>scale</code> spreads the values along the track (<code>slider</code> and <code>range-slider</code>): <code>'log'</code> for durations, distances, frequencies or prices,
+      or any function, increasing or decreasing. It gives more room to some values; the value stays a plain number from <code>min</code> to <code>max</code> on its <code>step</code>. Values, <code>step</code>, <code>ticks</code> and the arrow keys stay in values; Page Up / Down and the drag follow the track.
     </p>
     <interactive-code language="html">
-      <textarea><slider scale="log" [min]="1" [max]="1000" [ticks]="[1, 10, 100, 1000]" [(value)]="frequency" />
-<slider [scale]="pow" [(value)]="level" />
+      <textarea><slider scale="log" [min]="1" [max]="3650" [ticks]="[1, 7, 30, 90, 365, 3650]" [displayWith]="duration" [(value)]="retention" />
 <slider [scale]="fine" [min]="0" [max]="1000" [(value)]="distance" />
 <slider [scale]="cube" [min]="0" [max]="10" [(value)]="gain" /></textarea>
     </interactive-code>
     <interactive-code language="typescript">
-      <textarea>pow = (v: number) => v ** 2;
+      <textarea>// A retention in days: to the day at the start, looser further on.
+duration = (days: number) => (days < 30 ? days + ' d' : days < 365 ? Math.round(days / 30.4) + ' mo' : +(days / 365).toFixed(1) + ' y');
 // Piecewise: 0–100 on the first half of the track, 100–1000 on the second.
 fine = (v: number) => (v <= 100 ? v : 100 + (v - 100) / 9);
 // With its exact inverse, instead of the search the slider does without one.
@@ -92,7 +92,7 @@ cube: SliderScale = &#123; forward: v => v ** 3, inverse: Math.cbrt &#125;;</tex
           <tr><td><code>min</code>, <code>max</code>, <code>step</code></td><td><code>number</code></td><td>0, 100, 1</td><td>Range and step; a step of 0 is continuous.</td></tr>
           <tr><td><code>anchors</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>Fixed, invisible points the active track starts from; they hold the elastic in <code>flex</code> mode.</td></tr>
           <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'flex'</code></td><td><code>'block'</code></td><td>How a dragged handle meets its neighbors.</td></tr>
-          <tr><td><code>scale</code></td><td><code>'linear' | 'log' | SliderScale</code></td><td><code>'linear'</code></td><td>How values spread along the track: evenly, on a log scale (<code>min</code> &gt; 0), or through a function of yours, increasing or decreasing (<code>v => v ** 2</code>…), or <code>{{ '{' }} forward, inverse {{ '}' }}</code>. Values, <code>step</code>, <code>ticks</code> and the arrow keys stay in values; Page Up / Down and the drag follow the track.</td></tr>
+          <tr><td><code>scale</code></td><td><code>'linear' | 'log' | SliderScale</code></td><td><code>'linear'</code></td><td>How values spread along the track: evenly, on a log scale (<code>min</code> &gt; 0), or through a function of yours, increasing or decreasing (<code>Math.sqrt</code>, a piecewise function…), or <code>{{ '{' }} forward, inverse {{ '}' }}</code>. Values, <code>step</code>, <code>ticks</code> and the arrow keys stay in values; Page Up / Down and the drag follow the track.</td></tr>
           <tr><td><code>minDistance</code></td><td><code>number</code></td><td>0</td><td>Smallest distance kept between two handles.</td></tr>
           <tr><td><code>size</code></td><td><code>'xs' | 's' | 'm' | 'l' | 'xl'</code></td><td><code>'xs'</code></td><td>Track thickness: 16, 24, 40, 56 or 96dp. XS is the baseline slider; the others are M3 Expressive.</td></tr>
           <tr><td><code>orientation</code></td><td><code>'horizontal' | 'vertical'</code></td><td><code>'horizontal'</code></td><td>Vertical sliders are 240px tall (<code>--slider-length</code>).</td></tr>

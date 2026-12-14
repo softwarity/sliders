@@ -81,16 +81,16 @@ Three components on one core: `slider` for numbers (one handle per number), `ran
 
 ### Scales
 
-`scale` spreads the values along the track: `'log'` for distances, frequencies or prices; any increasing or decreasing function for the rest (`v => v ** 2`, `Math.sqrt`, a piecewise function); `{ forward, inverse }` to give its exact inverse. Values, `step`, `ticks` and the keys stay in values; Page Up / Page Down and the drag follow the track. `slider` and `range-slider`.
+`scale` spreads the values along the track: `'log'` for durations, distances, frequencies or prices; any increasing or decreasing function for the rest (`Math.sqrt`, a piecewise function); `{ forward, inverse }` to give its exact inverse. It gives more room to some values: the value stays a plain number from `min` to `max` on its `step`, only its place on the track changes. Values, `step`, `ticks` and the keys stay in values; Page Up / Page Down and the drag follow the track. `slider` and `range-slider`.
 
 ```html
-<slider scale="log" [min]="1" [max]="1000" [ticks]="[1, 10, 100, 1000]" [(value)]="frequency" />
-<slider [scale]="pow" [(value)]="level" />
+<slider scale="log" [min]="1" [max]="3650" [ticks]="[1, 7, 30, 90, 365, 3650]" [displayWith]="duration" [(value)]="retention" />
 <slider [scale]="fine" [min]="0" [max]="1000" [(value)]="distance" />
 ```
 
 ```typescript
-pow = (v: number) => v ** 2;
+// A retention in days: to the day at the start, looser further on.
+duration = (days: number) => (days < 30 ? `${days} d` : days < 365 ? `${Math.round(days / 30.4)} mo` : `${+(days / 365).toFixed(1)} y`);
 // Piecewise: 0–100 on the first half of the track, 100–1000 on the second.
 fine = (v: number) => (v <= 100 ? v : 100 + (v - 100) / 9);
 // With its exact inverse, instead of the search the slider does without one.

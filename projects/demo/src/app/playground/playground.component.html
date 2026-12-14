@@ -231,8 +231,22 @@ html &#123;
 
   <!-- Scale -->
   <h3 class="section-heading">Scale: non-linear tracks</h3>
-  <p class="section-intro"><code>scale</code> spreads the values along the track: <code>'log'</code>, or a function of yours. Values, steps and stops stay in values; the drag and Page Up / Down follow the track.</p>
+  <p class="section-intro"><code>scale</code> spreads the values along the track: <code>'log'</code>, or a function of yours. It gives more room to some values: the value stays a plain number from <code>min</code> to <code>max</code>, on its <code>step</code>; only where it sits on the track changes.</p>
   <div class="gallery">
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- A retention, 1 day to 10 years: to the day at the start, looser further on; every day can still be reached -->
+<slider scale="log" [min]="1" [max]="3650" [ticks]="[1, 7, 30, 90, 365, 3650]" [displayWith]="duration" [(value)]="retention" /></textarea>
+      </interactive-code>
+      <interactive-code class="gallery-card-code gallery-card-ts" language="typescript">
+        <textarea>duration = (days: number) =>
+  days < 30 ? days + ' d' : days < 365 ? Math.round(days / 30.4) + ' mo' : +(days / 365).toFixed(1) + ' y';</textarea>
+      </interactive-code>
+      <div class="gallery-card-preview">
+        <slider scale="log" [min]="1" [max]="3650" [ticks]="[1, 7, 30, 90, 365, 3650]" [displayWith]="duration" valueIndicator="always" [(value)]="retention" />
+      </div>
+      <div class="gallery-card-result">value: <code>{{ retention() }}</code>, shown as {{ duration(retention()) }}</div>
+    </div>
     <div class="gallery-card">
       <interactive-code class="gallery-card-code" language="html">
         <textarea><!-- scale="log": each decade gets the same length; a fill colored by decade follows it -->
@@ -247,18 +261,6 @@ html &#123;
         <slider scale="log" [min]="20" [max]="20000" [ticks]="[20, 200, 2000, 20000]" [displayWith]="hz" [(value)]="frequency" />
         <slider scale="log" [min]="20" [max]="20000" [ticks]="[20, 200, 2000, 20000]" [displayWith]="hz" [(value)]="frequency"
           activeTrackBackground="linear-gradient(to right, #1e88e5, #43a047 33.3%, #fdd835 66.7%, #e53935)" />
-      </div>
-    </div>
-    <div class="gallery-card">
-      <interactive-code class="gallery-card-code" language="html">
-        <textarea><!-- [scale]="pow": values 0–100 placed by v²; the middle of the track is 71, 50 sits at a quarter -->
-<slider [scale]="pow" [ticks]="[0, 50, 100]" [(value)]="powered" /></textarea>
-      </interactive-code>
-      <interactive-code class="gallery-card-code gallery-card-ts" language="typescript">
-        <textarea>pow = (v: number) => v ** 2;</textarea>
-      </interactive-code>
-      <div class="gallery-card-preview">
-        <slider [scale]="pow" [ticks]="[0, 50, 100]" [(value)]="powered" />
       </div>
     </div>
     <div class="gallery-card">

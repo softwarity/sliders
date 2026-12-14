@@ -72,8 +72,9 @@ export class PlaygroundComponent implements AfterViewInit, OnDestroy {
   protected readonly marked = signal(65);
   protected readonly frequency = signal(440);
   protected readonly hz = (v: number) => (v >= 1000 ? v / 1000 + ' kHz' : v + ' Hz');
-  protected readonly powered = signal(71);
-  protected readonly pow = (v: number) => v ** 2;
+  protected readonly retention = signal(30);
+  protected readonly duration = (days: number) =>
+    days < 30 ? days + ' d' : days < 365 ? Math.round(days / 30.4) + ' mo' : +(days / 365).toFixed(1) + ' y';
   protected readonly fine = (v: number) => (v <= 100 ? v : 100 + (v - 100) / 9);
   protected readonly distance = signal(60);
   protected readonly euros = (v: number) => v + ' €';
