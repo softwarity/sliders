@@ -2,6 +2,10 @@
 
 ## NEXT RELEASE
 
+### Changes
+
+- **`palette-slider` without value indicator by default**: a stop's position says little, its swatch says it; `valueIndicator="auto"` brings the bubble back.
+
 ---
 
 ## 1.1.0

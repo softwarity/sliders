@@ -172,6 +172,7 @@ retentions = [
           <tr><td><code>value</code></td><td><code>PaletteStop[]</code></td><td><code>null</code></td><td><code>&#123; position, color, fixed? &#125;</code>: a handle per stop that is not fixed. Model: <code>[(value)]</code>.</td></tr>
           <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'flex'</code></td><td><code>'block'</code></td><td>As for <code>slider</code>; the fixed stops hold the elastic.</td></tr>
           <tr><td><code>editable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Click the track to add a stop, with the palette's color there; drag one off or press <kbd>Delete</kbd> to remove it.</td></tr>
+          <tr><td><code>valueIndicator</code></td><td><code>'auto' | 'always' | 'never'</code></td><td><code>'never'</code></td><td>No bubble by default: a stop's position says little, its swatch says it.</td></tr>
           <tr><td><code>colorPicker</code></td><td><code>'builtin' | 'none'</code></td><td><code>'builtin'</code></td><td>A swatch opens the built-in picker, or emits <code>(colorRequest)</code> for the page's own.</td></tr>
           <tr><td><code>(colorRequest)</code></td><td><code>&#123; index, stop, setColor(color) &#125;</code></td><td></td><td>With <code>colorPicker="none"</code>: a swatch was clicked (or <kbd>Enter</kbd> pressed).</td></tr>
         </tbody>

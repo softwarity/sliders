@@ -179,6 +179,7 @@ Color stops `{ position, color, fixed? }` on a track that shows their gradient; 
 |---|---|---|---|
 | `value` | `PaletteStop[]` | `null` | Model: `[(value)]`; also forms. |
 | `editable` | `boolean` | `false` | Click the track to add a stop with the palette's color there; drag one off or press Delete to remove it. |
+| `valueIndicator` | `'auto' \| 'always' \| 'never'` | `'never'` | No bubble by default: a stop's position says little, its swatch says it. |
 | `colorPicker` | `'builtin' \| 'none'` | `'builtin'` | A swatch opens the built-in picker, or emits `(colorRequest)`. |
 | `(colorRequest)` | `{ index, stop, setColor(color) }` | | With `colorPicker="none"`. |
 

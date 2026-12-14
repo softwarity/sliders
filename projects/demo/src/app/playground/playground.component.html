@@ -117,7 +117,7 @@ html &#123;
         <button matButton [class.preset-selected]="preset() === name" (click)="usePreset(name)">{{ name }}</button>
       }
     </div>
-    <palette-slider class="palette-slider" size="m" editable valueIndicator="never" [(value)]="palette" />
+    <palette-slider class="palette-slider" size="m" editable [(value)]="palette" />
     <canvas #relief class="relief" width="560" height="260" aria-label="Relief map colored with the palette" role="img"></canvas>
     <div class="legend">
       @for (color of legend(); track $index) {
@@ -125,8 +125,8 @@ html &#123;
       }
     </div>
     <interactive-code class="palette-code" language="html">
-      <textarea><!-- valueIndicator="never": a stop's position says little, its swatch says it all -->
-<palette-slider size="m" editable valueIndicator="never" [(value)]="palette" /></textarea>
+      <textarea><!-- No value indicator by default: a stop's position says little, its swatch says it (valueIndicator="auto" brings it back) -->
+<palette-slider size="m" editable [(value)]="palette" /></textarea>
     </interactive-code>
     <interactive-code class="palette-code" language="typescript">
       <textarea>palette = signal<PaletteStop[]>(${stops});

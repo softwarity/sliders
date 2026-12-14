@@ -391,6 +391,22 @@ describe('Sliders', () => {
       expect(handles('palette')[0].querySelector('.slider-swatch')).not.toBeNull();
     });
 
+    it('shows no value indicator unless asked', async () => {
+      const fixture = TestBed.createComponent(PaletteSlider);
+      fixture.componentRef.setInput('value', [{ position: 0, color: '#000', fixed: true }, { position: 40, color: '#f00' }, { position: 100, color: '#fff', fixed: true }]);
+      await fixture.whenStable();
+      const core = fixture.debugElement.query(By.directive(SliderCore)).componentInstance as unknown as { length: { set(px: number): void } };
+      core.length.set(400);
+      const handle = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[role="slider"]')!;
+      handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      await fixture.whenStable();
+      expect(fixture.componentInstance.valueIndicator()).toBe('never');
+      expect((fixture.nativeElement as HTMLElement).querySelector('.slider-value')).toBeNull();
+      fixture.componentRef.setInput('valueIndicator', 'always');
+      await fixture.whenStable();
+      expect((fixture.nativeElement as HTMLElement).querySelector('.slider-value')).not.toBeNull();
+    });
+
     it('asks the page for a color with colorPicker="none"', async () => {
       const { app, handles, key, fixture } = await setup();
       await key(handles('palette')[0], 'Enter');

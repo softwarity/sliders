@@ -23,7 +23,7 @@ import { SliderBase } from './slider-base';
 import { SliderColorPicker } from './slider-color-picker';
 import { SliderCore } from './slider-core';
 import type { CoreDrag, CoreHandle, CoreKey, CorePress, CoreRelease } from './slider-core';
-import type { SliderColorPickerMode } from './sliders-options';
+import type { SliderColorPickerMode, SliderValueIndicator } from './sliders-options';
 import { moveHandle } from './values';
 import type { SliderCollision } from './values';
 
@@ -65,6 +65,11 @@ export interface PaletteColorRequest {
 export class PaletteSlider extends SliderBase<PaletteStop[] | null> {
   private readonly overlay = inject(Overlay);
   private readonly injector = inject(Injector);
+
+  /** A stop's position says little, its swatch says it: no value indicator unless asked. */
+  protected override defaultValueIndicator(): SliderValueIndicator {
+    return 'never';
+  }
 
   /** The stops, `{ position, color, fixed? }`; colors are any CSS colors. Model: `[(value)]`; also `ngModel` and forms. */
   readonly value = model<PaletteStop[] | null>(null);

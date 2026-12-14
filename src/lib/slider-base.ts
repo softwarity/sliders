@@ -114,7 +114,11 @@ export abstract class SliderBase<T> {
     return out;
   });
   /** Value above the handle: while it is dragged or focused, always, or never. */
-  readonly valueIndicator = input<SliderValueIndicator>(this.defaults.valueIndicator ?? 'auto');
+  readonly valueIndicator = input<SliderValueIndicator>(this.defaultValueIndicator());
+  /** The value indicator when none is given: the default options', else `auto`. */
+  protected defaultValueIndicator(): SliderValueIndicator {
+    return this.defaults.valueIndicator ?? 'auto';
+  }
   /** Text of a value, in the value indicator and for screen readers. */
   readonly displayWith = input<((value: number) => string) | null>(null);
   /** Accessible name of each handle. */
