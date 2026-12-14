@@ -55,9 +55,32 @@ export class AppComponent &#123;
           <tr><td><code>block</code></td><td>stops against its neighbors.</td></tr>
           <tr><td><code>push</code></td><td>pushes the neighbors it meets; they come back as it returns, until the drag ends.</td></tr>
           <tr><td><code>flex</code></td><td>flexes them: those before it stretch or squeeze, those after it too, each keeping its share of the space, like an elastic held at both ends and at each anchor.</td></tr>
+          <tr><td><code>none</code></td><td>ignores them and may pass them. Handle i always stays <code>value[i]</code> (the value is never sorted), so each handle can mean something of its own; <code>minDistance</code> is ignored, and a new handle comes last.</td></tr>
         </tbody>
       </table>
     </div>
+  </article>
+
+  <article class="doc-section">
+    <h3>A style per handle</h3>
+    <p>
+      <code>handleClasses</code> puts a class on each handle, by index, and on its value indicator; your stylesheet colors them.
+      With <code>collision="none"</code>, a class follows its handle when they cross.
+    </p>
+    <interactive-code language="html">
+      <textarea><!-- value[0]: the maximum age, value[1]: the look-back; in either order -->
+<slider collision="none" [handleClasses]="['max-age', 'look-back']" [handleLabels]="['Maximum age', 'Look-back']" [(value)]="window" /></textarea>
+    </interactive-code>
+    <interactive-code language="scss">
+      <textarea>// In a global stylesheet (or ::ng-deep): the handles are inside the slider.
+.max-age &#123;
+  --slider-handle-color: #d32f2f;                    // the handle
+  --slider-focus-indicator-color: #ef9a9a;           // its focus ring
+  --slider-value-indicator-container-color: #d32f2f; // its value bubble
+  --slider-value-indicator-label-color: #ffffff;     // the text in it
+&#125;</textarea>
+    </interactive-code>
+    <p><code>handleColors</code> is the shortcut for the handle color alone: <code>[handleColors]="['#d32f2f', '#1976d2']"</code>. A disabled slider grays them all.</p>
   </article>
 
   <article class="doc-section">
@@ -113,10 +136,10 @@ retentions = [
           <tr><td><code>value</code></td><td><code>number | number[]</code></td><td><code>null</code></td><td>One handle, or one per number. Model: <code>[(value)]</code>.</td></tr>
           <tr><td><code>min</code>, <code>max</code>, <code>step</code></td><td><code>number</code></td><td>0, 100, 1</td><td>Range and step; a step of 0 is continuous.</td></tr>
           <tr><td><code>anchors</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>Fixed, invisible points the active track starts from; they hold the elastic in <code>flex</code> mode.</td></tr>
-          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'flex'</code></td><td><code>'block'</code></td><td>How a dragged handle meets its neighbors.</td></tr>
+          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'flex' | 'none'</code></td><td><code>'block'</code></td><td>How a dragged handle meets its neighbors; <code>none</code>: it passes them, each handle keeping its index.</td></tr>
           <tr><td><code>scale</code></td><td><code>'linear' | 'log' | SliderScale</code></td><td><code>'linear'</code></td><td>How values spread along the track: evenly, on a log scale (<code>min</code> &gt; 0), or through a function of yours, increasing or decreasing (<code>Math.sqrt</code>, a piecewise function…), or <code>{{ '{' }} forward, inverse {{ '}' }}</code>. Values, <code>step</code>, <code>ticks</code> and the arrow keys stay in values; Page Up / Down and the drag follow the track.</td></tr>
           <tr><td><code>values</code></td><td><code>number[]</code></td><td><code>null</code></td><td>The values allowed, one per notch, evenly spaced (<code>min</code>, <code>max</code>, <code>step</code> and <code>scale</code> then unused): days, then months, then years…</td></tr>
-          <tr><td><code>minDistance</code></td><td><code>number</code></td><td>0</td><td>Smallest distance kept between two handles.</td></tr>
+          <tr><td><code>minDistance</code></td><td><code>number</code></td><td>0</td><td>Smallest distance kept between two handles (ignored with <code>none</code>).</td></tr>
           <tr><td><code>size</code></td><td><code>'xs' | 's' | 'm' | 'l' | 'xl'</code></td><td><code>'xs'</code></td><td>Track thickness: 16, 24, 40, 56 or 96dp. XS is the baseline slider; the others are M3 Expressive.</td></tr>
           <tr><td><code>orientation</code></td><td><code>'horizontal' | 'vertical'</code></td><td><code>'horizontal'</code></td><td>Vertical sliders are 240px tall (<code>--slider-length</code>).</td></tr>
           <tr><td><code>ticks</code></td><td><code>boolean | number | number[]</code></td><td><code>false</code></td><td>Stop indicators, apart from the step: at each step (<code>true</code>), every N from <code>min</code>, or at the given values. Past 100 intervals, <code>true</code> or a number marks a multiple of it instead, with a dev-mode warning.</td></tr>
@@ -127,6 +150,8 @@ retentions = [
           <tr><td><code>trackBackground</code></td><td><code>string</code></td><td>—</td><td>A CSS background along the whole track instead of the active and inactive colors (a hue scale…).</td></tr>
           <tr><td><code>activeTrackBackground</code></td><td><code>string</code></td><td>—</td><td>A CSS background for the active track only (a gradient…), laid over the whole track: the fill shows the part it covers, so each value keeps its color.</td></tr>
           <tr><td><code>handleLabels</code></td><td><code>string[]</code></td><td>—</td><td>Accessible name of each handle.</td></tr>
+          <tr><td><code>handleClasses</code></td><td><code>string[]</code></td><td>—</td><td>A CSS class per handle, by index, on the handle and its value indicator.</td></tr>
+          <tr><td><code>handleColors</code></td><td><code>string[]</code></td><td>—</td><td>A color per handle, by index (<code>--slider-handle-color</code>).</td></tr>
           <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Also disabled by a disabled form control.</td></tr>
         </tbody>
       </table>

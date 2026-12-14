@@ -165,6 +165,23 @@ paletteColors(this.palette(), 9)    // the legend</textarea>
     </div>
     <div class="gallery-card">
       <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- Two handles that cross: value[0] is the maximum age, value[1] the look-back, in either order -->
+<slider collision="none" [handleClasses]="['max-age', 'look-back']"
+  [handleLabels]="['Maximum age', 'Look-back']" [displayWith]="days" valueIndicator="always" [(value)]="ages" /></textarea>
+      </interactive-code>
+      <interactive-code class="gallery-card-code" language="scss">
+        <textarea>// Global stylesheet: one color per handle, its focus ring and its value bubble
+.max-age &#123; --slider-handle-color: #e53935; --slider-focus-indicator-color: #ef9a9a; --slider-value-indicator-container-color: #e53935; &#125;
+.look-back &#123; --slider-handle-color: #1e88e5; --slider-focus-indicator-color: #90caf9; --slider-value-indicator-container-color: #1e88e5; &#125;</textarea>
+      </interactive-code>
+      <div class="gallery-card-preview">
+        <slider collision="none" [handleClasses]="['max-age', 'look-back']"
+          [handleLabels]="['Maximum age', 'Look-back']" [displayWith]="days" valueIndicator="always" [(value)]="ages" />
+      </div>
+      <div class="gallery-card-result">ages = <code>[{{ ages().join(', ') }}]</code>: maximum age {{ days(ages()[0]) }}, look-back {{ days(ages()[1]) }}</div>
+    </div>
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
         <textarea><!-- Centered: an anchor at 0 -->
 <slider [min]="-50" [max]="50" [anchors]="[0]" [(value)]="balance" /></textarea>
       </interactive-code>

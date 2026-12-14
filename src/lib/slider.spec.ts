@@ -276,6 +276,120 @@ describe('Sliders', () => {
     });
   });
 
+  describe('slider with collision="none" and a style per handle', () => {
+    @Component({
+      imports: [Slider, ReactiveFormsModule],
+      template: `
+        <slider id="free" collision="none" [minDistance]="10" editable [maxHandles]="3"
+          [handleClasses]="['max-age', 'look-back']" [handleColors]="colors()" [(value)]="free" />
+        <slider id="form" collision="none" [formControl]="control" />
+      `,
+    })
+    class Free {
+      readonly free = signal<number[]>([30, 50]);
+      readonly colors = signal<string[] | null>(null);
+      readonly control = new FormControl<number[] | null>([70, 20]);
+    }
+
+    async function free() {
+      const fixture = TestBed.createComponent(Free);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      const host = fixture.nativeElement as HTMLElement;
+      const slider = host.querySelector<HTMLElement>('#free')!;
+      const core = fixture.debugElement.query(By.directive(SliderCore)).componentInstance as unknown as { length: { set(px: number): void } };
+      core.length.set(400);
+      // jsdom lays nothing out: the track is 400px wide from x = 0.
+      const area = slider.querySelector<HTMLElement>('.slider-area')!;
+      area.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 400, bottom: 48, width: 400, height: 48, toJSON: () => ({}) });
+      await fixture.whenStable();
+      const handles = () => Array.from(slider.querySelectorAll<HTMLElement>('.slider-handle'));
+      const pointer = (target: HTMLElement, type: string, clientX: number) =>
+        target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX, clientY: 24 }));
+      const key = async (el: HTMLElement, k: string) => {
+        el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+        await fixture.whenStable();
+      };
+      return { fixture, app: fixture.componentInstance, host, area, handles, pointer, key };
+    }
+
+    it('lets two handles cross with the keys, each keeping its index and its class', async () => {
+      const { app, handles, key } = await free();
+      await key(handles()[0], 'End');
+      expect(app.free()).toEqual([100, 50]);
+      await key(handles()[1], 'Home');
+      expect(app.free()).toEqual([100, 0]);
+      // Handle i stays value[i], in the order of the page (Tab order), with its name and class.
+      const [first, second] = handles();
+      expect(first.getAttribute('aria-valuenow')).toBe('100');
+      expect(first.getAttribute('aria-label')).toBe('Value 1 of 2');
+      expect(first.classList.contains('max-age')).toBe(true);
+      expect(second.getAttribute('aria-valuenow')).toBe('0');
+      expect(second.classList.contains('look-back')).toBe(true);
+    });
+
+    it('lets a dragged handle pass the other, minDistance ignored, the last one taken on top', async () => {
+      const { app, fixture, area, handles, pointer } = await free();
+      // Handle 0 from 30% (120px) to 80% (320px), over handle 1 at 50%.
+      pointer(handles()[0], 'pointerdown', 120);
+      pointer(area, 'pointermove', 200);
+      pointer(area, 'pointermove', 320);
+      pointer(area, 'pointerup', 320);
+      await fixture.whenStable();
+      expect(app.free()).toEqual([80, 50]);
+      expect(handles()[0].classList.contains('max-age')).toBe(true);
+      expect(handles()[0].style.zIndex).toBe('1');
+      // Handle 1 onto handle 0: no gap kept.
+      pointer(handles()[1], 'pointerdown', 200);
+      pointer(area, 'pointermove', 300);
+      pointer(area, 'pointermove', 320);
+      pointer(area, 'pointerup', 320);
+      await fixture.whenStable();
+      expect(app.free()).toEqual([80, 80]);
+      expect(handles()[1].style.zIndex).toBe('1');
+      expect(handles()[0].style.zIndex).toBe('');
+    });
+
+    it('takes the nearest handle on a press of the track, and adds a new one last', async () => {
+      const { app, fixture, area, handles, pointer } = await free();
+      app.free.set([70, 20]);
+      await fixture.whenStable();
+      // Editable: a click on the free track adds a handle, at the end of the value, without a class.
+      pointer(area, 'pointerdown', 180);
+      pointer(area, 'pointerup', 180);
+      await fixture.whenStable();
+      expect(app.free()).toEqual([70, 20, 45]);
+      expect(handles()[2].className).toBe('slider-handle');
+      expect(handles()[2].getAttribute('aria-label')).toBe('Value 3 of 3');
+    });
+
+    it('colors each handle inline with handleColors', async () => {
+      const { app, fixture, handles } = await free();
+      app.colors.set(['#d32f2f', '#1976d2']);
+      await fixture.whenStable();
+      expect(handles().map(h => h.style.getPropertyValue('--slider-handle-color'))).toEqual(['#d32f2f', '#1976d2']);
+    });
+
+    it('keeps the order of a value written by a form', async () => {
+      const { app, fixture, host } = await free();
+      const formHandles = Array.from(host.querySelectorAll<HTMLElement>('#form .slider-handle'));
+      expect(formHandles.map(h => h.getAttribute('aria-valuenow'))).toEqual(['70', '20']);
+      formHandles[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+      await fixture.whenStable();
+      expect(app.control.value).toEqual([70, 100]);
+    });
+
+    it('changes nothing by default: handles sorted, blocked, without classes', async () => {
+      const { app, handles, key, fixture } = await setup();
+      app.multi.set([80, 20, 50]);
+      await fixture.whenStable();
+      expect(handles('multi').map(h => h.getAttribute('aria-valuenow'))).toEqual(['20', '50', '80']);
+      expect(handles('multi').map(h => h.className)).toEqual(['slider-handle', 'slider-handle', 'slider-handle']);
+      await key(handles('multi')[0], 'End');
+      expect(app.multi()).toEqual([50, 50, 80]);
+    });
+  });
+
   describe('range-slider', () => {
     it('names the ends of each range', async () => {
       const { handles } = await setup();

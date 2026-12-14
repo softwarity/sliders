@@ -2,6 +2,12 @@
 
 ## NEXT RELEASE
 
+### Features
+
+- **`collision="none"`** on `slider`: a handle passes the others, without blocking, pushing nor flexing. Handle i always stays `value[i]` (never sorted), so each handle can mean something of its own (a maximum age and a look-back, in either order). `minDistance` is ignored; a handle added comes last.
+- **`handleClasses`** on `slider`: a CSS class per handle, by index, on the handle and its value indicator, to color each one from your stylesheet (`--slider-handle-color`, `--slider-focus-indicator-color`, `--slider-value-indicator-container-color`, `--slider-value-indicator-label-color`). **`handleColors`** sets the handle color directly.
+- Handles that overlap: the last one taken is drawn on top.
+
 ---
 
 ## 1.2.0

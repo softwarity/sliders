@@ -66,6 +66,9 @@ export class PlaygroundComponent implements AfterViewInit, OnDestroy {
   // Variants
   protected readonly volume = signal(40);
   protected readonly range = signal([25, 75]);
+  /** value[0]: the maximum age, value[1]: the look-back (collision="none": they may cross). */
+  protected readonly ages = signal([70, 30]);
+  protected readonly days = (v: number) => `${v} d`;
   protected readonly balance = signal(-15);
   protected readonly stepped = signal(60);
   protected readonly quarter = signal(35);

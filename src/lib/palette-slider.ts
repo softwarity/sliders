@@ -73,7 +73,7 @@ export class PaletteSlider extends SliderBase<PaletteStop[] | null> {
 
   /** The stops, `{ position, color, fixed? }`; colors are any CSS colors. Model: `[(value)]`; also `ngModel` and forms. */
   readonly value = model<PaletteStop[] | null>(null);
-  /** A dragged stop stops at its neighbors, pushes them, or flexes them all (held by the fixed stops). */
+  /** A dragged stop stops at its neighbors, pushes them, or flexes them all (held by the fixed stops); `none` blocks, stops stay sorted. */
   readonly collision = input<SliderCollision>(this.defaults.collision ?? 'block');
   readonly minDistance = input(0, { transform: numberAttribute });
   /** Click the track to add a stop; drag one off the track or press Delete to remove it. */
@@ -144,7 +144,8 @@ export class PaletteSlider extends SliderBase<PaletteStop[] | null> {
     const moved = moveHandle(handles, index, this.snapValue(target), {
       min: this.min(),
       max: this.max(),
-      collision: this.collision(),
+      // The stops stay sorted: they cannot pass each other.
+      collision: this.collision() === 'none' ? 'block' : this.collision(),
       gap: this.minDistance(),
       start,
       pins: this.fixed().map(s => s.position),

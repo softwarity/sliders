@@ -123,6 +123,28 @@ retentions = [
 | `block` | stops against its neighbors |
 | `push` | pushes the neighbors it meets; they come back as it returns, until the drag ends |
 | `flex` | flexes them: the others stretch on one side and squeeze on the other, each keeping its share of the space, like an elastic held at both ends and at each anchor |
+| `none` | ignores them and may pass them. Handle i always stays `value[i]` (the value is never sorted), so each handle can mean something of its own; `minDistance` is ignored, and a new handle comes last |
+
+### A style per handle
+
+`handleClasses` puts a class on each handle, by index, and on its value indicator; your stylesheet colors them. With `collision="none"`, a class follows its handle when they cross:
+
+```html
+<!-- value[0]: the maximum age, value[1]: the look-back; in either order -->
+<slider collision="none" [handleClasses]="['max-age', 'look-back']" [handleLabels]="['Maximum age', 'Look-back']" [(value)]="window" />
+```
+
+```css
+/* In a global stylesheet (or ::ng-deep): the handles are inside the slider. */
+.max-age {
+  --slider-handle-color: #d32f2f;                  /* the handle */
+  --slider-focus-indicator-color: #ef9a9a;         /* its focus ring */
+  --slider-value-indicator-container-color: #d32f2f; /* its value bubble */
+  --slider-value-indicator-label-color: #ffffff;   /* the text in it */
+}
+```
+
+`handleColors` is the shortcut for the handle color alone: `[handleColors]="['#d32f2f', '#1976d2']"`. A disabled slider grays them all.
 
 ### API — `slider`
 
@@ -131,10 +153,10 @@ retentions = [
 | `value` | `number \| number[]` | `null` | Model: `[(value)]`; also `ngModel` and form controls. |
 | `min`, `max`, `step` | `number` | 0, 100, 1 | Range and step; a step of 0 is continuous. |
 | `anchors` | `number[]` | `[]` | Fixed, invisible points the active track starts from; they hold the elastic in `flex` mode. |
-| `collision` | `'block' \| 'push' \| 'flex'` | `'block'` | How a dragged handle meets the others. |
+| `collision` | `'block' \| 'push' \| 'flex' \| 'none'` | `'block'` | How a dragged handle meets the others; `none`: it passes them, each handle keeping its index. |
 | `scale` | `'linear' \| 'log' \| SliderScale` | `'linear'` | How values spread along the track: evenly, on a log scale (`min` > 0), or through a function of yours. |
 | `values` | `number[]` | — | The values allowed, one per notch, evenly spaced (`min`, `max`, `step` and `scale` then unused): days, then months, then years… |
-| `minDistance` | `number` | 0 | Smallest distance kept between two handles. |
+| `minDistance` | `number` | 0 | Smallest distance kept between two handles (ignored with `none`). |
 | `size` | `'xs' \| 's' \| 'm' \| 'l' \| 'xl'` | `'xs'` | Track thickness 16, 24, 40, 56 or 96dp (XS: baseline M3; the others: M3 Expressive). |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Vertical sliders are 240px tall (`--slider-length`). |
 | `ticks` | `boolean \| number \| number[]` | `false` | Stop indicators, apart from the step: at each step (`true`), every N from `min`, or at the given values. Past 100 intervals, `true` or a number marks a multiple of it instead, with a dev-mode warning. |
@@ -145,6 +167,8 @@ retentions = [
 | `trackBackground` | `string` | — | A CSS background along the whole track, instead of the active and inactive colors (a hue scale…). |
 | `activeTrackBackground` | `string` | — | A CSS background for the active track only (a gradient…), laid over the whole track: the fill shows the part it covers, so each value keeps its color. |
 | `handleLabels` | `string[]` | — | Accessible name of each handle. |
+| `handleClasses` | `string[]` | — | A CSS class per handle, by index, on the handle and its value indicator. |
+| `handleColors` | `string[]` | — | A color per handle, by index (`--slider-handle-color`). |
 | `disabled` | `boolean` | `false` | |
 
 `(changeEnd)` tells when a drag or a key ends; `addHandle(value)` and `removeHandle(index)` edit from code.

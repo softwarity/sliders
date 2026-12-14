@@ -28,6 +28,10 @@ export interface CoreHandle {
   valueText: string;
   /** Palette swatch. */
   color?: string | null;
+  /** A class of the page, on the handle and its value indicator. */
+  className?: string | null;
+  /** Color of the handle (`--slider-handle-color`). */
+  handleColor?: string | null;
 }
 
 /** An active part of the track; a movable one can be dragged and focused (the body of a range). */
@@ -143,6 +147,7 @@ interface Break {
       }
       @for (h of handleViews(); track $index) {
         <div class="slider-handle" role="slider"
+          [class]="h.className"
           [class.slider-handle-active]="h.active"
           [class.slider-handle-removing]="h.removing"
           [style]="h.style"
@@ -162,7 +167,7 @@ interface Break {
             <span class="slider-swatch" [style.background]="h.color" aria-hidden="true"></span>
           }
           @if (h.showValue) {
-            <span class="slider-value" aria-hidden="true">{{ h.text }}</span>
+            <span class="slider-value" [class]="h.className" aria-hidden="true">{{ h.text }}</span>
           }
         </div>
       }
@@ -211,6 +216,8 @@ export class SliderCore {
   protected readonly hasSwatches = computed(() => this.handles().some(h => !!h.color));
   private readonly length = signal(0);
   protected readonly focused = signal<number | null>(null);
+  /** The handle taken last: drawn above the others where they overlap. */
+  private readonly grabbed = signal<number | null>(null);
 
   private gesture: {
     pointerId: number;
@@ -416,6 +423,7 @@ export class SliderCore {
     const focused = this.focused();
     const removing = this.removing();
     const stacks = this.stacks();
+    const grabbed = this.grabbed();
     const bar = this.dims().handle;
     const vertical = this.vertical();
     return this.handles().map((h, index) => {
@@ -423,6 +431,12 @@ export class SliderCore {
       // Handles at one place share the bar: each takes a piece of it, with a gap between pieces.
       const stack = stacks[index];
       const style: Record<string, string> = vertical ? { top: `${at}px` } : { left: `${at}px` };
+      if (h.handleColor) {
+        style['--slider-handle-color'] = h.handleColor;
+      }
+      if (grabbed === index) {
+        style['z-index'] = '1';
+      }
       if (stack.length > 1) {
         const k = stack.length;
         const j = stack.indexOf(index);
@@ -519,6 +533,9 @@ export class SliderCore {
       // Synthetic pointer: the drag works without capture.
     }
     const stack = target.kind === 'handle' && this.stacks()[target.index].length > 1 ? this.stacks()[target.index] : null;
+    if (target.kind === 'handle' && !stack) {
+      this.grabbed.set(target.index);
+    }
     this.gesture = { pointerId: event.pointerId, target, startX: event.clientX, startY: event.clientY, origin: value, moved: false, away: false, stack };
     if (span && target.kind === 'span') {
       span.focus({ preventScroll: true });
@@ -562,6 +579,7 @@ export class SliderCore {
       const index = value >= gesture.origin ? gesture.stack[gesture.stack.length - 1] : gesture.stack[0];
       gesture.target = { kind: 'handle', index, onSwatch: gesture.target.onSwatch };
       gesture.stack = null;
+      this.grabbed.set(index);
       this.press.emit({ target: gesture.target, value: gesture.origin });
     }
     const rect = this.trackRef().nativeElement.getBoundingClientRect();
@@ -580,6 +598,9 @@ export class SliderCore {
     this.gesture = null;
     if (gesture.stack) {
       // A click on a stack, without a move: the handle clicked.
+      if (gesture.target.kind === 'handle') {
+        this.grabbed.set(gesture.target.index);
+      }
       this.press.emit({ target: gesture.target, value: gesture.origin });
     }
     this.release.emit({ target: gesture.target, moved: gesture.moved, away: gesture.away });

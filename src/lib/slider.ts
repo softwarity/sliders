@@ -56,9 +56,12 @@ export class Slider extends SliderBase<number | number[] | null> {
   protected override valueList(): readonly number[] | null {
     return this.values();
   }
-  /** A dragged handle stops at its neighbors, pushes them, or flexes them all. */
+  /**
+   * A dragged handle stops at its neighbors, pushes them, or flexes them all; with `none`, it passes
+   * them, and handle i stays value[i] (never sorted), so each handle may mean something of its own.
+   */
   readonly collision = input<SliderCollision>(this.defaults.collision ?? 'block');
-  /** Smallest distance kept between two handles. */
+  /** Smallest distance kept between two handles (not with `none`). */
   readonly minDistance = input(0, { transform: numberAttribute });
   /** Click the track to add a handle; drag one off the track or press Delete to remove it. */
   readonly editable = input(false, { transform: booleanAttribute });
@@ -71,11 +74,18 @@ export class Slider extends SliderBase<number | number[] | null> {
    * shows the part it covers, so each value keeps its color. The inactive track keeps its color.
    */
   readonly activeTrackBackground = input<string | null>(null);
+  /**
+   * A CSS class per handle, by index, on the handle and on its value indicator: your stylesheet
+   * colors each one (`--slider-handle-color`, `--slider-focus-indicator-color`, `--slider-value-indicator-*`).
+   */
+  readonly handleClasses = input<readonly (string | null | undefined)[] | null>(null);
+  /** A color per handle, by index: a shortcut for `--slider-handle-color` on each. */
+  readonly handleColors = input<readonly (string | null | undefined)[] | null>(null);
 
   /** A drag or a keyboard change ended: the value it left. */
   readonly changeEnd = output<number | number[] | null>();
 
-  /** Positions of the handles, sorted. */
+  /** Positions of the handles: sorted, or in the order of the value with `collision="none"`. */
   readonly handles = computed<number[]>(() => {
     const value = this.value();
     if (value === null || value === undefined) {
@@ -83,8 +93,12 @@ export class Slider extends SliderBase<number | number[] | null> {
     }
     const handles = Array.isArray(value) ? [...value] : [value];
     // With a list, a value given in comes to the nearest of it.
-    return (this.list() ? handles.map(v => this.snapValue(v)) : handles).sort((a, b) => a - b);
+    const snapped = this.list() ? handles.map(v => this.snapValue(v)) : handles;
+    return this.free() ? snapped : snapped.sort((a, b) => a - b);
   });
+
+  /** `collision="none"`: the handles pass each other and keep their indexes. */
+  private readonly free = computed(() => this.collision() === 'none');
 
   protected readonly dragging = signal<number | null>(null);
   protected readonly removing = signal(false);
@@ -99,9 +113,18 @@ export class Slider extends SliderBase<number | number[] | null> {
     const handles = this.handles();
     const labels = this.handleLabels();
     const texts = this.texts();
+    const classes = this.handleClasses();
+    const colors = this.handleColors();
     return handles.map((value, i) => {
       const text = this.format(value);
-      return { value, text, valueText: text, label: labels?.[i] ?? texts.handleLabel(i, handles.length) };
+      return {
+        value,
+        text,
+        valueText: text,
+        label: labels?.[i] ?? texts.handleLabel(i, handles.length),
+        className: classes?.[i] || null,
+        handleColor: colors?.[i] || null,
+      };
     });
   });
 
@@ -133,7 +156,7 @@ export class Slider extends SliderBase<number | number[] | null> {
       min: this.lo(),
       max: this.hi(),
       collision: this.collision(),
-      gap: this.minDistance(),
+      gap: this.free() ? 0 : this.minDistance(),
       start,
       pins: this.anchors(),
       scale: this.scaleMap(),
@@ -151,11 +174,12 @@ export class Slider extends SliderBase<number | number[] | null> {
     return this.editable() && this.handles().length > this.minHandles();
   }
 
-  /** Adds a handle at `value`; returns its index. */
+  /** Adds a handle at `value`; returns its index (the last one with `collision="none"`). */
   addHandle(value: number): number {
     const position = this.snapValue(value);
     const handles = this.handles();
-    const index = handles.filter(v => v <= position).length;
+    // Free handles keep their indexes: the new one comes last.
+    const index = this.free() ? handles.length : handles.filter(v => v <= position).length;
     this.commit([...handles.slice(0, index), position, ...handles.slice(index)]);
     return index;
   }
@@ -238,7 +262,8 @@ export class Slider extends SliderBase<number | number[] | null> {
     }
     if ((event.key === 'Insert' || event.key === '+') && this.canAdd()) {
       event.preventDefault();
-      const next = index < handles.length - 1 ? handles[index + 1] : this.hi();
+      const above = handles.filter(v => v > current);
+      const next = this.free() ? (above.length ? Math.min(...above) : this.hi()) : index < handles.length - 1 ? handles[index + 1] : this.hi();
       const map = this.scaleMap();
       const added = this.addHandle(map.toValue((map.toPosition(current) + map.toPosition(next)) / 2));
       this.changeEnd.emit(this.value());

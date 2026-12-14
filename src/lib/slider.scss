@@ -128,7 +128,8 @@ palette-slider {
   height: var(--_sl-handle);
   margin: calc(var(--_sl-handle) / -2) 0 0 -2px;
   border-radius: 2px;
-  background: var(--_sl-handle-color);
+  // A class or `handleColors` may color one handle through --slider-handle-color.
+  background: var(--slider-handle-color, var(--_sl-handle-color));
   outline: none;
   cursor: grab;
   // The handle narrows when pressed or focused.
@@ -253,6 +254,11 @@ palette-slider {
   --_sl-inactive: color-mix(in srgb, var(--mat-sys-on-surface, #1d1b20) 12%, transparent);
   --_sl-handle-color: color-mix(in srgb, var(--mat-sys-on-surface, #1d1b20) 38%, transparent);
   pointer-events: none;
+
+  // Disabled, every handle is gray, whatever color a class or handleColors gave it.
+  &:not(.slider-swatches) .slider-handle {
+    background: var(--_sl-handle-color);
+  }
 
   .slider-segment {
     opacity: 1;

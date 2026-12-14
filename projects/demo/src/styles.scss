@@ -131,3 +131,16 @@ h2 {
   color: var(--text-primary);
 }
 
+
+// The two crossing handles of the playground: one color each (handleClasses).
+.max-age {
+  --slider-handle-color: #e53935;
+  --slider-focus-indicator-color: #ef9a9a;
+  --slider-value-indicator-container-color: #e53935;
+}
+
+.look-back {
+  --slider-handle-color: #1e88e5;
+  --slider-focus-indicator-color: #90caf9;
+  --slider-value-indicator-container-color: #1e88e5;
+}
