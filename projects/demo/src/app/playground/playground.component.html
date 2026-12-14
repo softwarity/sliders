@@ -117,15 +117,24 @@ html &#123;
         <button matButton [class.preset-selected]="preset() === name" (click)="usePreset(name)">{{ name }}</button>
       }
     </div>
-    <palette-slider class="palette-slider" size="m" editable [(value)]="palette" />
+    <palette-slider class="palette-slider" size="m" editable valueIndicator="never" [(value)]="palette" />
     <canvas #relief class="relief" width="560" height="260" aria-label="Relief map colored with the palette" role="img"></canvas>
     <div class="legend">
       @for (color of legend(); track $index) {
         <span class="legend-swatch" [style.background]="color" [title]="color"></span>
       }
     </div>
+    <interactive-code class="palette-code" language="html">
+      <textarea><!-- valueIndicator="never": a stop's position says little, its swatch says it all -->
+<palette-slider size="m" editable valueIndicator="never" [(value)]="palette" /></textarea>
+    </interactive-code>
     <interactive-code class="palette-code" language="typescript">
-      <textarea>paletteGradient(stops)  // ${css}</textarea>
+      <textarea>palette = signal<PaletteStop[]>(${stops});
+
+paletteGradient(this.palette())     // ${css}
+paletteColors(this.palette(), 256)  // the 256 colors of the map
+paletteColors(this.palette(), 9)    // the legend</textarea>
+      <code-binding key="stops" type="readonly" [value]="stopsCode()"></code-binding>
       <code-binding key="css" type="readonly" [value]="gradientCss()"></code-binding>
     </interactive-code>
   </div>
@@ -312,6 +321,10 @@ retentions = [
   <!-- Color picker alone -->
   <h3 class="section-heading">The color picker, on its own</h3>
   <p class="section-intro">Three sliders in OKLCH, each track showing the colors it reaches; hex input, and the eyedropper where the browser has one.</p>
+  <interactive-code language="html">
+    <textarea><slider-color-picker [(color)]="color" />  <!-- ${color} --></textarea>
+    <code-binding key="color" type="readonly" [value]="pickerColor()"></code-binding>
+  </interactive-code>
   <div class="preview-wrapper picker-preview">
     <slider-color-picker [(color)]="pickerColor" />
     <div class="picker-result">

@@ -104,6 +104,8 @@ export class PlaygroundComponent implements AfterViewInit, OnDestroy {
   protected readonly preset = signal('terrain');
   protected readonly palette = signal<PaletteStop[]>(PRESETS['terrain']);
   protected readonly gradientCss = computed(() => paletteGradient(this.palette()));
+  protected readonly stopsCode = computed(() =>
+    '[\n' + this.palette().map(s => `  { position: ${+s.position.toFixed(1)}, color: '${s.color}'${s.fixed ? ', fixed: true' : ''} },`).join('\n') + '\n]');
   protected readonly legend = computed(() => paletteColors(this.palette(), 9));
   protected readonly pickerColor = signal('#e53935');
 
