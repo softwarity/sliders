@@ -61,6 +61,27 @@ export class AppComponent &#123;
   </article>
 
   <article class="doc-section">
+    <h3>Scales</h3>
+    <p>
+      <code>scale</code> spreads the values along the track (<code>slider</code> and <code>range-slider</code>): <code>'log'</code> for distances, frequencies or prices,
+      or any function, increasing or decreasing. Values, <code>step</code>, <code>ticks</code> and the arrow keys stay in values; Page Up / Down and the drag follow the track.
+    </p>
+    <interactive-code language="html">
+      <textarea><slider scale="log" [min]="1" [max]="1000" [ticks]="[1, 10, 100, 1000]" [(value)]="frequency" />
+<slider [scale]="sqrt" [(value)]="level" />
+<slider [scale]="fine" [min]="0" [max]="1000" [(value)]="distance" />
+<slider [scale]="square" [min]="0" [max]="10" [(value)]="gain" /></textarea>
+    </interactive-code>
+    <interactive-code language="typescript">
+      <textarea>sqrt = Math.sqrt;
+// Piecewise: 0–100 on the first half of the track, 100–1000 on the second.
+fine = (v: number) => (v <= 100 ? v : 100 + (v - 100) / 9);
+// With its exact inverse, instead of the search the slider does without one.
+square: SliderScale = &#123; forward: v => v ** 2, inverse: Math.sqrt &#125;;</textarea>
+    </interactive-code>
+  </article>
+
+  <article class="doc-section">
     <h3>API — <code>slider</code></h3>
     <p>A <code>ControlValueAccessor</code>: <code>[(value)]</code>, <code>ngModel</code> or a form control.</p>
     <div class="api-table-wrapper">
