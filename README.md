@@ -122,7 +122,8 @@ square: SliderScale = { forward: v => v ** 2, inverse: Math.sqrt };
 | `displayWith` | `(value: number) => string` | — | Text of a value. |
 | `editable` | `boolean` | `false` | Click the track to add a handle; drag one off or press Delete to remove it. |
 | `minHandles`, `maxHandles` | `number` | 1, ∞ | Limits of an editable slider. |
-| `trackBackground` | `string` | — | A CSS background along the track (a hue scale…). |
+| `trackBackground` | `string` | — | A CSS background along the whole track, instead of the active and inactive colors (a hue scale…). |
+| `activeTrackBackground` | `string` | — | A CSS background for the active track only (a gradient…), laid over the whole track: the fill shows the part it covers, so each value keeps its color. |
 | `handleLabels` | `string[]` | — | Accessible name of each handle. |
 | `disabled` | `boolean` | `false` | |
 
@@ -146,6 +147,7 @@ Several ranges on one track: drag an end to set a range, drag its body (or focus
 | `editable` | `boolean` | `false` | Click the free track to add a range; drag a body off or press Delete to remove it. |
 | `newRangeWidth` | `number` | a tenth of the track | Width of a range added by a click. |
 | `minRanges`, `maxRanges` | `number` | 1, ∞ | Limits of an editable range slider. |
+| `activeTrackBackground` | `string` | — | A CSS background for the ranges only, laid over the whole track: each range shows the part it covers. |
 
 `(changeEnd)`, `addRange(value)`, `removeRange(index)`.
 

@@ -29,7 +29,7 @@ import type { SliderCollision } from './values';
     <slider-core
       [min]="min()" [max]="max()" [step]="step()" [size]="size()" [orientation]="orientation()"
       [ticks]="tickValues()" [scale]="scaleMap().linear ? null : scaleMap()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
-      [handles]="coreHandles()" [spans]="spans()" [gradient]="trackBackground()"
+      [handles]="coreHandles()" [spans]="spans()" [gradient]="trackBackground()" [activeGradient]="activeTrackBackground()"
       [dragging]="dragging()" [removing]="removingHandles()"
       (press)="onPress($event)" (drag)="onDrag($event)" (release)="onRelease($event)"
       (key)="onKey($event)" (touched)="onTouched()" />
@@ -58,6 +58,11 @@ export class Slider extends SliderBase<number | number[] | null> {
   readonly maxHandles = input(Infinity, { transform: numberAttribute });
   /** A CSS background along the track instead of the active and inactive colors (a hue scale…). */
   readonly trackBackground = input<string | null>(null);
+  /**
+   * A CSS background for the active track only (a gradient…), laid over the whole track: the fill
+   * shows the part it covers, so each value keeps its color. The inactive track keeps its color.
+   */
+  readonly activeTrackBackground = input<string | null>(null);
 
   /** A drag or a keyboard change ended: the value it left. */
   readonly changeEnd = output<number | number[] | null>();

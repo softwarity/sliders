@@ -1,11 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import type { PaletteStop } from './palette';
 import { PaletteColorRequest, PaletteSlider } from './palette-slider';
 import { RangeCollision, RangeSlider, SliderRange } from './range-slider';
 import { Slider } from './slider';
 import { SliderColorPicker } from './slider-color-picker';
+import { SliderCore } from './slider-core';
 import type { SliderCollision } from './values';
 
 @Component({
@@ -182,6 +184,23 @@ describe('Sliders', () => {
       expect(fixture.componentInstance.value()).toBe(22);
       await press('PageDown');
       expect(fixture.componentInstance.value()).toBe(11);
+    });
+
+    it('lays activeTrackBackground over the active track only, each part where it sits', async () => {
+      const fixture = TestBed.createComponent(Slider);
+      fixture.componentRef.setInput('value', 50);
+      fixture.componentRef.setInput('activeTrackBackground', 'linear-gradient(to right, red, blue)');
+      await fixture.whenStable();
+      const core = fixture.debugElement.query(By.directive(SliderCore)).componentInstance as unknown as { length: { set(px: number): void } };
+      core.length.set(400);
+      await fixture.whenStable();
+      const segments = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.slider-segment'));
+      const active = segments.filter(s => s.classList.contains('slider-segment-active'));
+      const inactive = segments.filter(s => !s.classList.contains('slider-segment-active'));
+      expect(active.length).toBe(1);
+      expect(active[0].style.backgroundImage).toContain('linear-gradient');
+      expect(active[0].style.backgroundSize).toBe('400px 100%');
+      expect(inactive.every(s => !s.style.backgroundImage)).toBe(true);
     });
 
     it('can be driven in jsdom through its role="slider" elements and their ARIA values', async () => {

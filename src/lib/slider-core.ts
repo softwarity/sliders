@@ -191,6 +191,8 @@ export class SliderCore {
   readonly spans = input<readonly CoreSpan[]>([]);
   /** A background painted along the whole track instead of the active and inactive colors. */
   readonly gradient = input<string | null>(null);
+  /** A CSS background for the active track only, spread over the whole track: the fill shows its part. */
+  readonly activeGradient = input<string | null>(null);
   /** Handle being dragged, as the owner decides (it may add one on a press). */
   readonly dragging = input<number | null>(null);
   /** Handles dragged off the track: drawn faded, and the track no longer breaks at them. */
@@ -306,11 +308,12 @@ export class SliderCore {
       const spanIndex = spans.findIndex(s => middle > s.from && middle < s.to);
       const startRadius = i === 0 && !a.gap ? radius : a.gap ? 2 : 0;
       const endRadius = i === merged.length - 2 && !b.gap ? radius : b.gap ? 2 : 0;
+      const background = gradient ?? (spanIndex >= 0 ? this.activeGradient() : null);
       out.push({
         active: spanIndex >= 0,
         removing: spanIndex >= 0 && spans[spanIndex].removing,
         span: spanIndex >= 0 && spans[spanIndex].movable ? spanIndex : null,
-        style: this.segmentStyle(start, end, startRadius, endRadius, gradient),
+        style: this.segmentStyle(start, end, startRadius, endRadius, background),
         start,
         end,
       });

@@ -101,7 +101,8 @@ square: SliderScale = &#123; forward: v => v ** 2, inverse: Math.sqrt &#125;;</t
           <tr><td><code>displayWith</code></td><td><code>(value: number) =&gt; string</code></td><td>—</td><td>Text of a value: <code>v =&gt; v + '%'</code>.</td></tr>
           <tr><td><code>editable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Click the track to add a handle; drag one off the track or press <kbd>Delete</kbd> to remove it.</td></tr>
           <tr><td><code>minHandles</code>, <code>maxHandles</code></td><td><code>number</code></td><td>1, ∞</td><td>Limits of an editable slider.</td></tr>
-          <tr><td><code>trackBackground</code></td><td><code>string</code></td><td>—</td><td>A CSS background along the track instead of the active and inactive colors (a hue scale…).</td></tr>
+          <tr><td><code>trackBackground</code></td><td><code>string</code></td><td>—</td><td>A CSS background along the whole track instead of the active and inactive colors (a hue scale…).</td></tr>
+          <tr><td><code>activeTrackBackground</code></td><td><code>string</code></td><td>—</td><td>A CSS background for the active track only (a gradient…), laid over the whole track: the fill shows the part it covers, so each value keeps its color.</td></tr>
           <tr><td><code>handleLabels</code></td><td><code>string[]</code></td><td>—</td><td>Accessible name of each handle.</td></tr>
           <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Also disabled by a disabled form control.</td></tr>
         </tbody>
@@ -131,6 +132,7 @@ square: SliderScale = &#123; forward: v => v ** 2, inverse: Math.sqrt &#125;;</t
           <tr><td><code>editable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Click the free track to add a range; drag a body off the track or press <kbd>Delete</kbd> to remove it.</td></tr>
           <tr><td><code>newRangeWidth</code></td><td><code>number</code></td><td>a tenth of the track</td><td>Width of a range added by a click, within the free space.</td></tr>
           <tr><td><code>minRanges</code>, <code>maxRanges</code></td><td><code>number</code></td><td>1, ∞</td><td>Limits of an editable range slider.</td></tr>
+          <tr><td><code>activeTrackBackground</code></td><td><code>string</code></td><td>—</td><td>A CSS background for the ranges only, laid over the whole track: each range shows the part it covers.</td></tr>
         </tbody>
       </table>
     </div>

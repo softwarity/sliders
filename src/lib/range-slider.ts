@@ -31,7 +31,7 @@ export type RangeCollision = 'block' | 'push';
     <slider-core
       [min]="min()" [max]="max()" [step]="step()" [size]="size()" [orientation]="orientation()"
       [ticks]="tickValues()" [scale]="scaleMap().linear ? null : scaleMap()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
-      [handles]="coreHandles()" [spans]="spans()"
+      [handles]="coreHandles()" [spans]="spans()" [activeGradient]="activeTrackBackground()"
       [dragging]="draggingHandle()" [removing]="removingHandles()"
       (press)="onPress($event)" (drag)="onDrag($event)" (release)="onRelease($event)"
       (key)="onKey($event)" (touched)="onTouched()" />
@@ -42,6 +42,11 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
   readonly value = model<SliderRange[] | null>(null);
   /** A dragged range, or end, stops at its neighbors or pushes them. An end never crosses another. */
   readonly collision = input<RangeCollision>('block');
+  /**
+   * A CSS background for the ranges only (a gradient…), laid over the whole track: each range shows
+   * the part it covers. The rest of the track keeps its color.
+   */
+  readonly activeTrackBackground = input<string | null>(null);
   /** How values spread along the track: `'linear'`, `'log'`, or a function of yours (see `SliderScale`). */
   readonly scale = input<SliderScale>('linear');
   protected override scaleSetting(): SliderScale {

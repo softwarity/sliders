@@ -235,18 +235,18 @@ html &#123;
   <div class="gallery">
     <div class="gallery-card">
       <interactive-code class="gallery-card-code" language="html">
-        <textarea><!-- scale="log": each decade gets the same length; colors placed at the decades follow it -->
+        <textarea><!-- scale="log": each decade gets the same length; a fill colored by decade follows it -->
 <slider scale="log" [min]="20" [max]="20000" [ticks]="[20, 200, 2000, 20000]" [displayWith]="hz" [(value)]="frequency" />
-<slider scale="log" [min]="20" [max]="20000" [displayWith]="hz" [(value)]="frequency"
-  trackBackground="linear-gradient(to right, #1e88e5, #43a047 33.3%, #fdd835 66.7%, #e53935)" /></textarea>
+<slider scale="log" [min]="20" [max]="20000" [ticks]="[20, 200, 2000, 20000]" [displayWith]="hz" [(value)]="frequency"
+  activeTrackBackground="linear-gradient(to right, #1e88e5, #43a047 33.3%, #fdd835 66.7%, #e53935)" /></textarea>
       </interactive-code>
       <interactive-code class="gallery-card-code gallery-card-ts" language="typescript">
         <textarea>hz = (v: number) => (v >= 1000 ? v / 1000 + ' kHz' : v + ' Hz');</textarea>
       </interactive-code>
       <div class="gallery-card-preview stacked-preview">
         <slider scale="log" [min]="20" [max]="20000" [ticks]="[20, 200, 2000, 20000]" [displayWith]="hz" [(value)]="frequency" />
-        <slider scale="log" [min]="20" [max]="20000" [displayWith]="hz" [(value)]="frequency"
-          trackBackground="linear-gradient(to right, #1e88e5, #43a047 33.3%, #fdd835 66.7%, #e53935)" />
+        <slider scale="log" [min]="20" [max]="20000" [ticks]="[20, 200, 2000, 20000]" [displayWith]="hz" [(value)]="frequency"
+          activeTrackBackground="linear-gradient(to right, #1e88e5, #43a047 33.3%, #fdd835 66.7%, #e53935)" />
       </div>
     </div>
     <div class="gallery-card">
