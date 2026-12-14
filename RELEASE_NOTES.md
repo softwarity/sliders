@@ -2,6 +2,10 @@
 
 ## NEXT RELEASE
 
+---
+
+## 2.0.0
+
 ### Breaking changes
 
 - **`slider` handles are free**: each moves on its own and may pass the others, without blocking, pushing nor flexing; handle i always stays `value[i]` (the value is never sorted), so each handle can mean something of its own (a maximum age and a look-back, in either order). A handle added comes last. `collision` and `minDistance` are gone from `slider`.
