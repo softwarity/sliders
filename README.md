@@ -79,6 +79,15 @@ export class AppComponent {
 
 Three components on one core: `slider` for numbers (one handle per number), `range-slider` for several ranges, `palette-slider` for color stops. In `slider`, the active track runs from the lowest to the highest point, handles and anchors together.
 
+### Scales
+
+`scale` spreads the values along the track: `'log'` for distances, frequencies or prices; any increasing or decreasing function for the rest (`Math.sqrt`, `v => v ** 2`, a piecewise function); `{ forward, inverse }` to give its exact inverse. Values, `step`, `ticks` and the keys stay in values; Page Up / Page Down and the drag follow the track. `slider` and `range-slider`.
+
+```html
+<slider scale="log" [min]="1" [max]="1000" [ticks]="[1, 10, 100, 1000]" [(value)]="frequency" />
+<slider [scale]="sqrt" [(value)]="level" />   <!-- sqrt = Math.sqrt -->
+```
+
 ### Collisions
 
 | `collision` | A dragged handle… |
@@ -95,11 +104,12 @@ Three components on one core: `slider` for numbers (one handle per number), `ran
 | `min`, `max`, `step` | `number` | 0, 100, 1 | Range and step; a step of 0 is continuous. |
 | `anchors` | `number[]` | `[]` | Fixed, invisible points the active track starts from; they hold the elastic in `flex` mode. |
 | `collision` | `'block' \| 'push' \| 'flex'` | `'block'` | How a dragged handle meets the others. |
+| `scale` | `'linear' \| 'log' \| SliderScale` | `'linear'` | How values spread along the track: evenly, on a log scale (`min` > 0), or through a function of yours. |
 | `minDistance` | `number` | 0 | Smallest distance kept between two handles. |
 | `size` | `'xs' \| 's' \| 'm' \| 'l' \| 'xl'` | `'xs'` | Track thickness 16, 24, 40, 56 or 96dp (XS: baseline M3; the others: M3 Expressive). |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Vertical sliders are 240px tall (`--slider-length`). |
-| `ticks` | `boolean \| number \| number[]` | `false` | Stop indicators, apart from the step: at each step (`true`), every N from `min`, or at the given values. |
-| `valueIndicator` | `'auto' \| 'always' \| 'never'` | `'auto'` | The value above the handle: while dragged or focused from the keyboard. |
+| `ticks` | `boolean \| number \| number[]` | `false` | Stop indicators, apart from the step: at each step (`true`), every N from `min`, or at the given values. Past 100 intervals, `true` or a number marks a multiple of it instead, with a dev-mode warning. |
+| `valueIndicator` | `'auto' \| 'always' \| 'never'` | `'auto'` | The value above the handle: while dragged or focused from the keyboard. The 44px bubble covers what sits above the slider; when the value is already shown beside it, use `never` (with `displayWith` for the value read aloud). |
 | `displayWith` | `(value: number) => string` | — | Text of a value. |
 | `editable` | `boolean` | `false` | Click the track to add a handle; drag one off or press Delete to remove it. |
 | `minHandles`, `maxHandles` | `number` | 1, ∞ | Limits of an editable slider. |
@@ -109,9 +119,15 @@ Three components on one core: `slider` for numbers (one handle per number), `ran
 
 `(changeEnd)` tells when a drag or a key ends; `addHandle(value)` and `removeHandle(index)` edit from code.
 
+`(valueChange)` emits `number | number[] | null`. With a one-way value (a `computed`), take the number out:
+
+```html
+<slider [value]="distance()" (valueChange)="setDistance($any($event))" />
+```
+
 ### API — `range-slider`
 
-Several ranges on one track: drag an end to set a range, drag its body (or focus it and use the arrows) to move it; ends never cross. Shares `min`, `max`, `step`, `size`, `orientation`, `ticks`, `valueIndicator`, `displayWith`, `disabled` with `slider`.
+Several ranges on one track: drag an end to set a range, drag its body (or focus it and use the arrows) to move it; ends never cross. Shares `min`, `max`, `step`, `scale`, `size`, `orientation`, `ticks`, `valueIndicator`, `displayWith`, `disabled` with `slider`.
 
 | Input | Type | Default | Description |
 |---|---|---|---|
@@ -179,7 +195,40 @@ providers: [
 }
 ```
 
-Tokens (also CSS variables `--slider-<token>`): `active-track-color`, `inactive-track-color`, `handle-color`, `palette-handle-color`, `stop-indicator-color`, `stop-indicator-color-selected`, `value-indicator-container-color`, `value-indicator-label-color`, `value-indicator-label-font`, `focus-indicator-color`, `swatch-outline-color`, `color-picker-container-color`, `color-picker-container-shape`, `length`.
+Each token is also a CSS variable, `--slider-<token>`, which can be set on any ancestor or on the component itself:
+
+```css
+slider.distance { --slider-active-track-color: #006a6a; }
+```
+
+| Token | Colors or sets | Default |
+|---|---|---|
+| `active-track-color` | Active track | `--mat-sys-primary` |
+| `inactive-track-color` | Inactive track | `--mat-sys-secondary-container` |
+| `handle-color` | Handles | `--mat-sys-primary` |
+| `palette-handle-color` | Handles of `palette-slider` | `--mat-sys-on-surface` |
+| `stop-indicator-color` | Stops on the inactive track | `--mat-sys-on-secondary-container` |
+| `stop-indicator-color-selected` | Stops on the active track | `--mat-sys-on-primary` |
+| `value-indicator-container-color` | Value indicator bubble | `--mat-sys-inverse-surface` |
+| `value-indicator-label-color` | Value indicator text | `--mat-sys-inverse-on-surface` |
+| `value-indicator-label-font` | Value indicator font | `--mat-sys-label-large` |
+| `focus-indicator-color` | Focus ring | `--mat-sys-secondary` |
+| `swatch-outline-color` | Outline of the palette swatches | `--mat-sys-surface` |
+| `color-picker-container-color` | Color picker background | `--mat-sys-surface-container-high` |
+| `color-picker-container-shape` | Color picker corners | `--mat-sys-corner-large` (16px) |
+| `length` | Length of vertical sliders | 240px |
+
+## Testing
+
+Each handle is an element with `role="slider"` inside the component. jsdom has no layout, so in unit tests drive it from the keyboard (ArrowRight, Home, End, PageUp…) and read `aria-valuenow` / `aria-valuetext`; pointer drags need a real browser.
+
+```typescript
+const handle = fixture.nativeElement.querySelector('[role="slider"]');
+handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+await fixture.whenStable();
+expect(handle.getAttribute('aria-valuenow')).toBe('55');
+expect(handle.getAttribute('aria-valuetext')).toBe('55 km');  // displayWith
+```
 
 ## License
 

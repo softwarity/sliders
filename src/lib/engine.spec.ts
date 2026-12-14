@@ -1,5 +1,6 @@
 import { mixOklch, parseColor, toHex, toOklchString } from './color';
 import { paletteColorAt, paletteColors, paletteGradient } from './palette';
+import { scaleMap } from './scale';
 import { moveHandle, moveRange, nearestHandle, snap } from './values';
 
 describe('snap', () => {
@@ -113,5 +114,50 @@ describe('palettes', () => {
     const srgb = paletteGradient(stops, { space: 'srgb', samples: 4 });
     expect(srgb.startsWith('linear-gradient(to right, #000000 0%')).toBe(true);
     expect(srgb.split('%').length - 1).toBe(9);
+  });
+});
+
+describe('scales', () => {
+  it('maps values to positions on a log scale, a function, or a function and its inverse', () => {
+    const log = scaleMap('log', 1, 1000);
+    expect(log.linear).toBe(false);
+    expect(log.toPosition(10)).toBeCloseTo(1 / 3);
+    expect(log.toPosition(100)).toBeCloseTo(2 / 3);
+    expect(log.toValue(0.5)).toBeCloseTo(Math.sqrt(1000));
+    const sqrt = scaleMap(Math.sqrt, 0, 100);
+    expect(sqrt.toPosition(25)).toBeCloseTo(0.5);
+    expect(sqrt.toValue(0.5)).toBeCloseTo(25, 6);
+    const decreasing = scaleMap(v => -v, 0, 100);
+    expect(decreasing.toPosition(25)).toBeCloseTo(0.25);
+    expect(decreasing.toValue(0.25)).toBeCloseTo(25, 6);
+    const square = scaleMap({ forward: v => v ** 2, inverse: Math.sqrt }, 0, 10);
+    expect(square.toPosition(5)).toBeCloseTo(0.25);
+    expect(square.toValue(0.25)).toBeCloseTo(5);
+  });
+
+  it('falls back to linear, with a warning, when the scale has no position at an end', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const map = scaleMap('log', 0, 100);
+    expect(map.linear).toBe(true);
+    expect(map.toPosition(50)).toBe(0.5);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("'log' needs min > 0"));
+    warn.mockRestore();
+  });
+
+  it('keeps the flex proportions along a log track', () => {
+    const scale = scaleMap('log', 1, 1000);
+    const [low] = moveHandle([10, 100], 1, 1000, { min: 1, max: 1000, collision: 'flex', scale });
+    expect(low).toBeCloseTo(Math.sqrt(1000));
+  });
+
+  it('moves ranges along a log track, keeping their length on it', () => {
+    const scale = scaleMap('log', 1, 1000);
+    const [moved] = moveRange([[1, 10], [100, 1000]], 0, 0.2, { min: 1, max: 1000, collision: 'block', scale });
+    expect(moved[0]).toBeCloseTo(10 ** 0.6);
+    expect(moved[1]).toBeCloseTo(10 ** 1.6);
+    const pushed = moveRange([[1, 10], [Math.sqrt(1000), 100]], 0, 0.5, { min: 1, max: 1000, collision: 'push', scale });
+    expect(pushed[0][0]).toBeCloseTo(Math.sqrt(1000));
+    expect(pushed[1][0]).toBeCloseTo(10 ** 2.5);
+    expect(pushed[1][1]).toBeCloseTo(1000);
   });
 });

@@ -140,11 +140,75 @@ describe('Sliders', () => {
       expect(ticks()).toEqual([0, 33]);
       fixture.componentRef.setInput('ticks', [10, 90]);
       expect(ticks()).toEqual([10, 90]);
-      fixture.componentRef.setInput('step', 0.1);
-      fixture.componentRef.setInput('ticks', true);
-      expect(ticks()).toEqual([]);
       fixture.componentRef.setInput('ticks', false);
       expect(ticks()).toEqual([]);
+    });
+
+    it('marks a multiple of the interval when the stops would merge, with a dev-mode warning', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const fixture = TestBed.createComponent(Slider);
+      const ticks = () => (fixture.componentInstance as unknown as { tickValues(): number[] }).tickValues();
+      fixture.componentRef.setInput('min', 5);
+      fixture.componentRef.setInput('max', 500);
+      fixture.componentRef.setInput('step', 5);
+      fixture.componentRef.setInput('ticks', true);
+      expect(ticks().length).toBe(100);
+      expect(warn).not.toHaveBeenCalled();
+      fixture.componentRef.setInput('min', 0);
+      fixture.componentRef.setInput('max', 1000);
+      fixture.componentRef.setInput('step', 1);
+      expect(ticks()).toEqual(Array.from({ length: 101 }, (_, i) => i * 10));
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('drawn every 10 instead'));
+      fixture.componentRef.setInput('ticks', 2);
+      expect(ticks()[1]).toBe(10);
+      warn.mockRestore();
+    });
+
+    it('steps in values and pages along a log track', async () => {
+      const fixture = TestBed.createComponent(Slider);
+      fixture.componentRef.setInput('min', 1);
+      fixture.componentRef.setInput('max', 1000);
+      fixture.componentRef.setInput('scale', 'log');
+      fixture.componentRef.setInput('value', 10);
+      await fixture.whenStable();
+      const handle = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[role="slider"]')!;
+      const press = async (key: string) => {
+        handle.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        await fixture.whenStable();
+      };
+      await press('ArrowRight');
+      expect(fixture.componentInstance.value()).toBe(11);
+      await press('PageUp');
+      expect(fixture.componentInstance.value()).toBe(22);
+      await press('PageDown');
+      expect(fixture.componentInstance.value()).toBe(11);
+    });
+
+    it('can be driven in jsdom through its role="slider" elements and their ARIA values', async () => {
+      @Component({
+        imports: [Slider],
+        template: `<slider [min]="5" [max]="500" [step]="5" [displayWith]="km" [(value)]="distance" />`,
+      })
+      class Distance {
+        readonly distance = signal(50);
+        readonly km = (v: number) => `${v} km`;
+      }
+      const fixture = TestBed.createComponent(Distance);
+      await fixture.whenStable();
+      const handle = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[role="slider"]')!;
+      const press = async (key: string) => {
+        handle.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        await fixture.whenStable();
+      };
+      await press('ArrowRight');
+      expect(fixture.componentInstance.distance()).toBe(55);
+      expect(handle.getAttribute('aria-valuenow')).toBe('55');
+      expect(handle.getAttribute('aria-valuetext')).toBe('55 km');
+      await press('End');
+      expect(handle.getAttribute('aria-valuenow')).toBe('500');
+      await press('Home');
+      await press('PageUp');
+      expect(handle.getAttribute('aria-valuenow')).toBe('55');
     });
   });
 

@@ -3,6 +3,7 @@ import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { SliderBase } from './slider-base';
 import { SliderCore } from './slider-core';
 import type { CoreDrag, CoreHandle, CoreKey, CorePress, CoreRelease, CoreSpan } from './slider-core';
+import type { SliderScale } from './scale';
 import { clamp, moveHandle, moveRange, nearestHandle } from './values';
 
 /** A range: its start and its end. */
@@ -29,7 +30,7 @@ export type RangeCollision = 'block' | 'push';
   template: `
     <slider-core
       [min]="min()" [max]="max()" [step]="step()" [size]="size()" [orientation]="orientation()"
-      [ticks]="tickValues()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
+      [ticks]="tickValues()" [scale]="scaleMap().linear ? null : scaleMap()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
       [handles]="coreHandles()" [spans]="spans()"
       [dragging]="draggingHandle()" [removing]="removingHandles()"
       (press)="onPress($event)" (drag)="onDrag($event)" (release)="onRelease($event)"
@@ -41,6 +42,11 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
   readonly value = model<SliderRange[] | null>(null);
   /** A dragged range, or end, stops at its neighbors or pushes them. An end never crosses another. */
   readonly collision = input<RangeCollision>('block');
+  /** How values spread along the track: `'linear'`, `'log'`, or a function of yours (see `SliderScale`). */
+  readonly scale = input<SliderScale>('linear');
+  protected override scaleSetting(): SliderScale {
+    return this.scale();
+  }
   /** Smallest distance between two ends (within a range and between ranges). */
   readonly minDistance = input(0, { transform: numberAttribute });
   /** Click the track to add a range; drag one off the track or press Delete to remove it. */
@@ -133,8 +139,16 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
     this.commit(this.toRanges(ends));
   }
 
+  /** Moves range `index` by `delta`: in values on a linear track, along the track (0 to 1) otherwise. */
   private moveBody(index: number, delta: number, start: SliderRange[]): void {
-    this.commit(moveRange(start, index, delta, { min: this.min(), max: this.max(), collision: this.collision(), gap: this.minDistance() }));
+    const map = this.scaleMap();
+    this.commit(moveRange(start, index, delta, {
+      min: this.min(),
+      max: this.max(),
+      collision: this.collision(),
+      gap: this.minDistance(),
+      scale: map.linear ? undefined : map,
+    }));
   }
 
   /** Adds a range around `value`, in the free space there; returns its index, or -1 without room. */
@@ -148,13 +162,17 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
     const lo = index > 0 ? ranges[index - 1][1] + gap : this.min();
     const hi = index < ranges.length ? ranges[index][0] - gap : this.max();
     // Only where a range of the full width fits: no sliver squeezed between two ranges.
-    const width = this.newRangeWidth() ?? (this.max() - this.min()) / 10;
-    if (width <= 0 || hi - lo < width) {
+    // The default width is a tenth of the track, measured along it.
+    const map = this.scaleMap();
+    const explicit = this.newRangeWidth();
+    const [P, V] = explicit === null ? [map.toPosition, map.toValue] : [(v: number) => v, (p: number) => p];
+    const width = explicit ?? 0.1;
+    if (width <= 0 || P(hi) - P(lo) < width - 1e-9) {
       return -1;
     }
-    const start = clamp(value - width / 2, lo, hi - width);
+    const start = clamp(P(value) - width / 2, P(lo), P(hi) - width);
     const next = [...ranges];
-    next.splice(index, 0, [start, start + width]);
+    next.splice(index, 0, [V(start), V(start + width)]);
     this.commit(next);
     return index;
   }
@@ -175,7 +193,8 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
     this.grabOffset = 0;
     this.pendingAdd = null;
     if (target.kind === 'handle') {
-      this.grabOffset = value - this.ends()[target.index];
+      const map = this.scaleMap();
+      this.grabOffset = map.toPosition(value) - map.toPosition(this.ends()[target.index]);
       this.drag.set({ kind: 'handle', index: target.index });
       this.core().focusHandle(target.index);
       return;
@@ -212,11 +231,13 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
     if (drag.kind === 'body') {
       this.removing.set(away && this.canRemove());
       if (!this.removing()) {
-        this.moveBody(drag.index, value - origin, this.dragStart);
+        const map = this.scaleMap();
+        this.moveBody(drag.index, map.linear ? value - origin : map.toPosition(value) - map.toPosition(origin), this.dragStart);
       }
       return;
     }
-    this.moveEnd(drag.index, value - this.grabOffset, this.dragStart);
+    const map = this.scaleMap();
+    this.moveEnd(drag.index, map.toValue(map.toPosition(value) - this.grabOffset), this.dragStart);
   }
 
   protected onRelease({ moved }: CoreRelease): void {

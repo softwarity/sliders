@@ -173,6 +173,17 @@ html &#123;
         <slider [ticks]="[0, 20, 50, 100]" [(value)]="marked" />
       </div>
     </div>
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- Non-linear: a log scale, or a function of yours (sqrt = Math.sqrt) -->
+<slider scale="log" [min]="1" [max]="1000" [ticks]="[1, 10, 100, 1000]" [(value)]="frequency" />
+<slider [scale]="sqrt" [ticks]="[0, 25, 100]" [(value)]="rooted" /></textarea>
+      </interactive-code>
+      <div class="gallery-card-preview stacked-preview">
+        <slider scale="log" [min]="1" [max]="1000" [ticks]="[1, 10, 100, 1000]" [(value)]="frequency" />
+        <slider [scale]="sqrt" [ticks]="[0, 25, 100]" [(value)]="rooted" />
+      </div>
+    </div>
     <div class="gallery-card gallery-card-wide">
       <interactive-code class="gallery-card-code" language="html">
         <textarea><!-- Three ways to meet the others: drag the middle handle -->

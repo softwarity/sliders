@@ -16,6 +16,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { SliderOrientation, SliderSize, SliderValueIndicator } from './sliders-options';
+import type { Mapping } from './values';
 import { clamp } from './values';
 
 /** A handle as the core draws it. */
@@ -179,6 +180,8 @@ export class SliderCore {
   readonly step = input(1, { transform: numberAttribute });
   readonly size = input<SliderSize>('xs');
   readonly orientation = input<SliderOrientation>('horizontal');
+  /** Value <-> position on a non-linear track; null for a linear one. */
+  readonly scale = input<Mapping | null>(null);
   /** Values of the stop indicators. */
   readonly ticks = input<readonly number[]>([]);
   readonly valueIndicator = input<SliderValueIndicator>('auto');
@@ -247,6 +250,10 @@ export class SliderCore {
   // ------------------------------------------------------------------ geometry
 
   private fraction(value: number): number {
+    const scale = this.scale();
+    if (scale) {
+      return scale.toPosition(value);
+    }
     const range = this.max() - this.min();
     return range > 0 ? clamp((value - this.min()) / range, 0, 1) : 0;
   }
@@ -477,7 +484,9 @@ export class SliderCore {
     const rect = this.trackRef().nativeElement.getBoundingClientRect();
     const offset = this.vertical() ? rect.bottom - event.clientY : this.rtl() ? rect.right - event.clientX : event.clientX - rect.left;
     const length = this.length() || 1;
-    return this.min() + clamp(offset / length, 0, 1) * (this.max() - this.min());
+    const position = clamp(offset / length, 0, 1);
+    const scale = this.scale();
+    return scale ? scale.toValue(position) : this.min() + position * (this.max() - this.min());
   }
 
   protected onPointerDown(event: PointerEvent): void {
@@ -526,7 +535,7 @@ export class SliderCore {
     let best: number | null = null;
     let bestPx = distance;
     this.handles().forEach((h, i) => {
-      const px = (Math.abs(h.value - value) / range) * length;
+      const px = Math.abs(this.fraction(h.value) - this.fraction(value)) * length;
       if (px <= bestPx && !this.removing().includes(i)) {
         best = i;
         bestPx = px;

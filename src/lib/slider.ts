@@ -4,6 +4,7 @@ import { SliderBase } from './slider-base';
 import { SliderCore } from './slider-core';
 import type { CoreDrag, CoreHandle, CoreKey, CorePress, CoreRelease, CoreSpan } from './slider-core';
 import { moveHandle, nearestHandle } from './values';
+import type { SliderScale } from './scale';
 import type { SliderCollision } from './values';
 
 /**
@@ -27,7 +28,7 @@ import type { SliderCollision } from './values';
   template: `
     <slider-core
       [min]="min()" [max]="max()" [step]="step()" [size]="size()" [orientation]="orientation()"
-      [ticks]="tickValues()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
+      [ticks]="tickValues()" [scale]="scaleMap().linear ? null : scaleMap()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
       [handles]="coreHandles()" [spans]="spans()" [gradient]="trackBackground()"
       [dragging]="dragging()" [removing]="removingHandles()"
       (press)="onPress($event)" (drag)="onDrag($event)" (release)="onRelease($event)"
@@ -42,6 +43,11 @@ export class Slider extends SliderBase<number | number[] | null> {
    * `[anchors]="[0]"` in a -50..50 slider makes a centered slider. In `flex` mode, they hold the elastic.
    */
   readonly anchors = input<readonly number[]>([]);
+  /** How values spread along the track: `'linear'`, `'log'`, or a function of yours (see `SliderScale`). */
+  readonly scale = input<SliderScale>('linear');
+  protected override scaleSetting(): SliderScale {
+    return this.scale();
+  }
   /** A dragged handle stops at its neighbors, pushes them, or flexes them all. */
   readonly collision = input<SliderCollision>(this.defaults.collision ?? 'block');
   /** Smallest distance kept between two handles. */
@@ -115,6 +121,7 @@ export class Slider extends SliderBase<number | number[] | null> {
       gap: this.minDistance(),
       start,
       pins: this.anchors(),
+      scale: this.scaleMap(),
     }).map(v => this.snapValue(v));
     if (moved.some((v, i) => v !== handles[i])) {
       this.commit(moved);
@@ -151,7 +158,8 @@ export class Slider extends SliderBase<number | number[] | null> {
     this.pendingAdd = null;
     if (target.kind === 'handle') {
       index = target.index;
-      this.grabOffset = value - this.handles()[index];
+      const map = this.scaleMap();
+      this.grabOffset = map.toPosition(value) - map.toPosition(this.handles()[index]);
     } else if (this.canAdd()) {
       // Editable: a click on the track adds a handle there, a drag does nothing.
       this.pendingAdd = value;
@@ -173,7 +181,8 @@ export class Slider extends SliderBase<number | number[] | null> {
     }
     this.removing.set(away && this.canRemove());
     if (!this.removing()) {
-      this.move(index, value - this.grabOffset, this.dragStart);
+      const map = this.scaleMap();
+      this.move(index, map.toValue(map.toPosition(value) - this.grabOffset), this.dragStart);
     }
   }
 
@@ -215,7 +224,8 @@ export class Slider extends SliderBase<number | number[] | null> {
     if ((event.key === 'Insert' || event.key === '+') && this.canAdd()) {
       event.preventDefault();
       const next = index < handles.length - 1 ? handles[index + 1] : this.max();
-      const added = this.addHandle((current + next) / 2);
+      const map = this.scaleMap();
+      const added = this.addHandle(map.toValue((map.toPosition(current) + map.toPosition(next)) / 2));
       this.changeEnd.emit(this.value());
       this.core().focusHandle(added);
       return;

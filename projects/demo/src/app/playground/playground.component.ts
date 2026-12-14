@@ -70,6 +70,9 @@ export class PlaygroundComponent implements AfterViewInit, OnDestroy {
   protected readonly stepped = signal(60);
   protected readonly quarter = signal(35);
   protected readonly marked = signal(65);
+  protected readonly frequency = signal(40);
+  protected readonly rooted = signal(9);
+  protected readonly sqrt = Math.sqrt;
   protected readonly bands = signal([60, 45, 30, 50, 70]);
   protected readonly bandNames = ['60 Hz', '230 Hz', '910 Hz', '3.6 kHz', '14 kHz'];
   protected readonly sizes: SliderSize[] = ['xs', 's', 'm', 'l', 'xl'];

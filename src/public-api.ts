@@ -10,6 +10,7 @@ export { SliderColorPicker } from './lib/slider-color-picker';
 export { paletteColorAt, paletteColors, paletteGradient } from './lib/palette';
 export type { PaletteStop, PaletteRange, PaletteGradientOptions } from './lib/palette';
 export type { SliderCollision } from './lib/values';
+export type { SliderScale } from './lib/scale';
 export { SlidersIntl } from './lib/sliders-intl';
 export { SLIDERS_DEFAULT_OPTIONS, provideSlidersOptions } from './lib/sliders-options';
 export type { SliderColorPickerMode, SliderOrientation, SliderSize, SliderTicks, SliderValueIndicator, SlidersOptions } from './lib/sliders-options';

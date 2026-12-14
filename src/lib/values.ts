@@ -22,6 +22,14 @@ export interface MoveOptions {
   start?: readonly number[];
   /** Fixed points that hold the elastic, in `flex` mode (the anchors). */
   pins?: readonly number[];
+  /** A non-linear track: the elastic keeps its proportions along the track, not in values. */
+  scale?: Mapping;
+}
+
+/** Value <-> position on the track. */
+export interface Mapping {
+  toPosition(value: number): number;
+  toValue(position: number): number;
 }
 
 export function clamp(value: number, min: number, max: number): number {
@@ -69,7 +77,7 @@ export function moveHandle(values: readonly number[], index: number, target: num
   }
 
   if (collision === 'flex') {
-    return flex(start, index, target, min, max, gap, options.pins ?? []);
+    return flex(start, index, target, min, max, gap, options.pins ?? [], options.scale);
   }
 
   // push: from the positions at the start, so that pushed handles come back.
@@ -88,7 +96,9 @@ export function moveHandle(values: readonly number[], index: number, target: num
  * The elastic: between the pins around the dragged handle (the ends, or anchors), the handles
  * before it keep their share of the space before it, those after it their share of the space after.
  */
-function flex(start: readonly number[], index: number, target: number, min: number, max: number, gap: number, pins: readonly number[]): number[] {
+function flex(start: readonly number[], index: number, target: number, min: number, max: number, gap: number, pins: readonly number[], scale?: Mapping): number[] {
+  const P = scale ? (v: number) => scale.toPosition(v) : (v: number) => v;
+  const V = scale ? (p: number) => scale.toValue(p) : (p: number) => p;
   const origin = start[index];
   const left = Math.max(min, ...pins.filter(p => p < origin));
   const right = Math.min(max, ...pins.filter(p => p > origin));
@@ -109,11 +119,11 @@ function flex(start: readonly number[], index: number, target: number, min: numb
       return t;
     }
     if (j < index) {
-      const span = origin - left;
-      return span > 0 ? left + ((v - left) * (t - left)) / span : left;
+      const span = P(origin) - P(left);
+      return span > 0 ? V(P(left) + ((P(v) - P(left)) * (P(t) - P(left))) / span) : left;
     }
-    const span = right - origin;
-    return span > 0 ? right - ((right - v) * (right - t)) / span : right;
+    const span = P(right) - P(origin);
+    return span > 0 ? V(P(right) - ((P(right) - P(v)) * (P(right) - P(t))) / span) : right;
   });
   // Squeezed below the gap: spread from the dragged handle, which leaves room for it.
   for (let j = index + 1; j < scaled.length && inZone(j); j++) {
@@ -127,39 +137,53 @@ function flex(start: readonly number[], index: number, target: number, min: numb
 
 /**
  * Moves range `index` of sorted, non-overlapping `ranges` by `delta`: against its neighbors it
- * stops (`block`) or pushes them (`push`).
+ * stops (`block`) or pushes them (`push`). With a `scale`, `delta` is a distance along the track
+ * (0 to 1) and the ranges keep their length on it; `gap` stays in values.
  */
 export function moveRange(
   ranges: readonly (readonly [number, number])[],
   index: number,
   delta: number,
-  options: { min: number; max: number; collision: 'block' | 'push'; gap?: number },
+  options: { min: number; max: number; collision: 'block' | 'push'; gap?: number; scale?: Mapping },
 ): [number, number][] {
-  const { min, max, collision } = options;
+  const { min, max, collision, scale } = options;
   const gap = Math.max(0, options.gap ?? 0);
-  const copy = ranges.map(r => [r[0], r[1]] as [number, number]);
+  const P = scale ? (v: number) => scale.toPosition(v) : (v: number) => v;
+  const V = scale ? (p: number) => scale.toValue(p) : (p: number) => p;
+  // First place allowed after an end, last place allowed before a start.
+  const after = (p: number) => P(V(p) + gap);
+  const before = (p: number) => P(V(p) - gap);
+  const copy = ranges.map(r => [P(r[0]), P(r[1])] as [number, number]);
+  const moved = ranges.map(() => false);
+  const shift = (j: number, d: number) => {
+    copy[j] = [copy[j][0] + d, copy[j][1] + d];
+    moved[j] = d !== 0;
+  };
   const [a, b] = copy[index];
   if (collision === 'block') {
-    const lo = index > 0 ? copy[index - 1][1] + gap : min;
-    const hi = index < copy.length - 1 ? copy[index + 1][0] - gap : max;
-    const d = clamp(delta, lo - a, hi - b);
-    copy[index] = [a + d, b + d];
-    return copy;
+    const lo = index > 0 ? after(copy[index - 1][1]) : P(min);
+    const hi = index < copy.length - 1 ? before(copy[index + 1][0]) : P(max);
+    shift(index, clamp(delta, lo - a, hi - b));
+  } else {
+    // push: the ranges met are pushed, as far as the ends allow.
+    let limit = P(max);
+    for (let j = copy.length - 1; j > index; j--) {
+      limit = before(limit - (copy[j][1] - copy[j][0]));
+    }
+    let floor = P(min);
+    for (let j = 0; j < index; j++) {
+      floor = after(floor + (copy[j][1] - copy[j][0]));
+    }
+    shift(index, clamp(delta, floor - a, limit - b));
+    for (let j = index + 1; j < copy.length; j++) {
+      shift(j, Math.max(0, after(copy[j - 1][1]) - copy[j][0]));
+    }
+    for (let j = index - 1; j >= 0; j--) {
+      shift(j, -Math.max(0, copy[j][1] - before(copy[j + 1][0])));
+    }
   }
-  // push: the ranges met are pushed, as far as the ends allow.
-  const widthsAfter = copy.slice(index + 1).reduce((sum, [x, y]) => sum + (y - x) + gap, 0);
-  const widthsBefore = copy.slice(0, index).reduce((sum, [x, y]) => sum + (y - x) + gap, 0);
-  const d = clamp(delta, min + widthsBefore - a, max - widthsAfter - b);
-  copy[index] = [a + d, b + d];
-  for (let j = index + 1; j < copy.length; j++) {
-    const shift = Math.max(0, copy[j - 1][1] + gap - copy[j][0]);
-    copy[j] = [copy[j][0] + shift, copy[j][1] + shift];
-  }
-  for (let j = index - 1; j >= 0; j--) {
-    const shift = Math.max(0, copy[j][1] - (copy[j + 1][0] - gap));
-    copy[j] = [copy[j][0] - shift, copy[j][1] - shift];
-  }
-  return copy;
+  // Ranges left in place keep their exact values.
+  return copy.map(([x, y], j) => (moved[j] ? [V(x), V(y)] : [ranges[j][0], ranges[j][1]]));
 }
 
 /** Index of the handle closest to `value`; between two at the same place, the one the move leads to. */

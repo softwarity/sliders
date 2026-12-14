@@ -6,10 +6,12 @@ import { SliderCore } from './slider-core';
 import { SlidersIntl } from './sliders-intl';
 import { SLIDERS_DEFAULT_OPTIONS } from './sliders-options';
 import type { SliderOrientation, SliderSize, SliderTicks, SliderValueIndicator } from './sliders-options';
+import { scaleMap } from './scale';
+import type { SliderScale } from './scale';
 import { snap } from './values';
 
-/** Beyond this many, interval stops are not drawn: they would merge into a line. */
-const MAX_TICKS = 100;
+/** Most intervals between stops; past it, the stops would merge into a line. */
+const MAX_TICK_INTERVALS = 100;
 
 function ticksAttribute(value: unknown): SliderTicks {
   if (Array.isArray(value)) {
@@ -56,6 +58,12 @@ export abstract class SliderBase<T> {
    * or at the given values (an array, or a comma list in an attribute).
    */
   readonly ticks = input<SliderTicks, unknown>(false, { transform: ticksAttribute });
+  /** How values spread along the track; `slider` and `range-slider` take it as an input. */
+  protected scaleSetting(): SliderScale {
+    return 'linear';
+  }
+  /** Value <-> position on the track. */
+  protected readonly scaleMap = computed(() => scaleMap(this.scaleSetting(), this.min(), this.max()));
   /** Values of the stop indicators, within min and max. */
   protected readonly tickValues = computed<readonly number[]>(() => {
     const ticks = this.ticks();
@@ -64,9 +72,15 @@ export abstract class SliderBase<T> {
     if (Array.isArray(ticks)) {
       return ticks.filter(v => v >= min && v <= max);
     }
-    const every = ticks === true ? this.step() : typeof ticks === 'number' ? ticks : 0;
-    if (!(every > 0) || (max - min) / every > MAX_TICKS) {
+    const asked = ticks === true ? this.step() : typeof ticks === 'number' ? ticks : 0;
+    if (!(asked > 0) || !(max > min)) {
       return [];
+    }
+    // Too dense: a multiple of the interval that fits.
+    const every = asked * Math.max(1, Math.ceil((max - min) / asked / MAX_TICK_INTERVALS - 1e-9));
+    if (every !== asked && (typeof ngDevMode === 'undefined' || ngDevMode)) {
+      console.warn(`sliders: stops every ${asked} from ${min} to ${max} would merge into a line; drawn every ${every} instead.`
+        + ' Give `ticks` an interval to choose it.');
     }
     const out: number[] = [];
     for (let i = 0, v = min; v <= max + 1e-9; v = min + ++i * every) {
@@ -121,20 +135,29 @@ export abstract class SliderBase<T> {
   /** The value a key moves `current` to, or null when the key is not a moving key. */
   protected keyTarget(event: KeyboardEvent, current: number): number | null {
     const range = this.max() - this.min();
+    const map = this.scaleMap();
     const step = this.step() > 0 ? this.step() : range / 100;
     const big = Math.max(step, Math.round(range / 10 / step) * step);
+    // A move of `share` of the track: on a non-linear track, measured along it, at least a step.
+    const along = (share: number, dir: 1 | -1) => {
+      if (map.linear || (share < 0.1 && this.step() > 0)) {
+        return current + dir * (share < 0.1 ? step : big);
+      }
+      const target = this.snapValue(map.toValue(map.toPosition(current) + dir * share));
+      return dir * (target - current) > 0 ? target : current + dir * step;
+    };
     const rtl = this.direction.value === 'rtl';
     const vertical = this.orientation() === 'vertical';
     const increase = vertical || !rtl ? 'ArrowRight' : 'ArrowLeft';
     const decrease = vertical || !rtl ? 'ArrowLeft' : 'ArrowRight';
-    const amount = event.shiftKey ? big : step;
+    const share = event.shiftKey ? 0.1 : 0.01;
     switch (event.key) {
       case increase:
-      case 'ArrowUp': return current + amount;
+      case 'ArrowUp': return along(share, 1);
       case decrease:
-      case 'ArrowDown': return current - amount;
-      case 'PageUp': return current + big;
-      case 'PageDown': return current - big;
+      case 'ArrowDown': return along(share, -1);
+      case 'PageUp': return along(0.1, 1);
+      case 'PageDown': return along(0.1, -1);
       case 'Home': return this.min();
       case 'End': return this.max();
       default: return null;

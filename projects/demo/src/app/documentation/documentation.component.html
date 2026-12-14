@@ -71,11 +71,12 @@ export class AppComponent &#123;
           <tr><td><code>min</code>, <code>max</code>, <code>step</code></td><td><code>number</code></td><td>0, 100, 1</td><td>Range and step; a step of 0 is continuous.</td></tr>
           <tr><td><code>anchors</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>Fixed, invisible points the active track starts from; they hold the elastic in <code>flex</code> mode.</td></tr>
           <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'flex'</code></td><td><code>'block'</code></td><td>How a dragged handle meets its neighbors.</td></tr>
+          <tr><td><code>scale</code></td><td><code>'linear' | 'log' | SliderScale</code></td><td><code>'linear'</code></td><td>How values spread along the track: evenly, on a log scale (<code>min</code> &gt; 0), or through a function of yours, increasing or decreasing (<code>Math.sqrt</code>…), or <code>{{ '{' }} forward, inverse {{ '}' }}</code>. Values, <code>step</code>, <code>ticks</code> and the arrow keys stay in values; Page Up / Down and the drag follow the track.</td></tr>
           <tr><td><code>minDistance</code></td><td><code>number</code></td><td>0</td><td>Smallest distance kept between two handles.</td></tr>
           <tr><td><code>size</code></td><td><code>'xs' | 's' | 'm' | 'l' | 'xl'</code></td><td><code>'xs'</code></td><td>Track thickness: 16, 24, 40, 56 or 96dp. XS is the baseline slider; the others are M3 Expressive.</td></tr>
           <tr><td><code>orientation</code></td><td><code>'horizontal' | 'vertical'</code></td><td><code>'horizontal'</code></td><td>Vertical sliders are 240px tall (<code>--slider-length</code>).</td></tr>
-          <tr><td><code>ticks</code></td><td><code>boolean | number | number[]</code></td><td><code>false</code></td><td>Stop indicators, apart from the step: at each step (<code>true</code>), every N from <code>min</code>, or at the given values.</td></tr>
-          <tr><td><code>valueIndicator</code></td><td><code>'auto' | 'always' | 'never'</code></td><td><code>'auto'</code></td><td>The value above the handle: while dragged or focused from the keyboard, always, or never.</td></tr>
+          <tr><td><code>ticks</code></td><td><code>boolean | number | number[]</code></td><td><code>false</code></td><td>Stop indicators, apart from the step: at each step (<code>true</code>), every N from <code>min</code>, or at the given values. Past 100 intervals, <code>true</code> or a number marks a multiple of it instead, with a dev-mode warning.</td></tr>
+          <tr><td><code>valueIndicator</code></td><td><code>'auto' | 'always' | 'never'</code></td><td><code>'auto'</code></td><td>The value above the handle: while dragged or focused from the keyboard, always, or never. The 44px bubble covers what sits above the slider; when the value is already shown beside it, use <code>never</code> (with <code>displayWith</code> for the value read aloud).</td></tr>
           <tr><td><code>displayWith</code></td><td><code>(value: number) =&gt; string</code></td><td>—</td><td>Text of a value: <code>v =&gt; v + '%'</code>.</td></tr>
           <tr><td><code>editable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Click the track to add a handle; drag one off the track or press <kbd>Delete</kbd> to remove it.</td></tr>
           <tr><td><code>minHandles</code>, <code>maxHandles</code></td><td><code>number</code></td><td>1, ∞</td><td>Limits of an editable slider.</td></tr>
@@ -98,7 +99,7 @@ export class AppComponent &#123;
 
   <article class="doc-section">
     <h3>API — <code>range-slider</code></h3>
-    <p>Several ranges on one track: drag an end to set a range, drag its body (or focus it and use the arrows) to move it. Ends never cross. Also <code>min</code>, <code>max</code>, <code>step</code>, <code>size</code>, <code>orientation</code>, <code>ticks</code>, <code>valueIndicator</code>, <code>displayWith</code>, <code>disabled</code>.</p>
+    <p>Several ranges on one track: drag an end to set a range, drag its body (or focus it and use the arrows) to move it. Ends never cross. Also <code>min</code>, <code>max</code>, <code>step</code>, <code>scale</code>, <code>size</code>, <code>orientation</code>, <code>ticks</code>, <code>valueIndicator</code>, <code>displayWith</code>, <code>disabled</code>.</p>
     <div class="api-table-wrapper">
       <table class="api-table">
         <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
@@ -180,14 +181,14 @@ paletteColors(stops, 256);                                       // a lookup tab
     <h3>Theme tokens</h3>
     <p>
       Named after the M3 <code>md.comp.slider</code> tokens. Each falls back to its Material 3 system token, so <code>mat.theme()</code> is enough.
-      Override some with the SCSS mixin (shown in the playground) or as CSS variables <code>--slider-&lt;token&gt;</code>.
+      Override some with the SCSS mixin (shown in the playground) or as CSS variables <code>--slider-&lt;token&gt;</code>, on any ancestor or on the component itself.
     </p>
     <div class="api-table-wrapper">
       <table class="api-table">
-        <thead><tr><th>Token</th><th>Default</th></tr></thead>
+        <thead><tr><th>Token</th><th>Colors or sets</th><th>Default</th></tr></thead>
         <tbody>
           @for (t of tokens; track t[0]) {
-            <tr><td><code>{{ t[0] }}</code></td><td>{{ t[1] }}</td></tr>
+            <tr><td><code>{{ t[0] }}</code></td><td>{{ t[1] }}</td><td>{{ t[2] }}</td></tr>
           }
         </tbody>
       </table>
