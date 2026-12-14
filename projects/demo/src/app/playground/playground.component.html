@@ -152,10 +152,16 @@ paletteColors(this.palette(), 9)    // the legend</textarea>
     </div>
     <div class="gallery-card">
       <interactive-code class="gallery-card-code" language="html">
-        <textarea><!-- Range: two values -->
-<slider [(value)]="range" [minDistance]="10" /></textarea>
+        <textarea><!-- Range, the M3 way: two handles, each end set on its own; value [a, b] -->
+<slider [(value)]="range" [minDistance]="10" />
+<!-- One range that moves: not editable, yet its body drags both ends together; value [[a, b]] -->
+<range-slider [(value)]="timeWindow" /></textarea>
       </interactive-code>
-      <div class="gallery-card-preview"><slider [(value)]="range" [minDistance]="10" /></div>
+      <div class="gallery-card-preview stacked-preview">
+        <slider [(value)]="range" [minDistance]="10" />
+        <range-slider [(value)]="timeWindow" />
+      </div>
+      <div class="gallery-card-result">range = <code>[{{ range().join(', ') }}]</code>, timeWindow = <code>[[{{ timeWindow()[0].join(', ') }}]]</code></div>
     </div>
     <div class="gallery-card">
       <interactive-code class="gallery-card-code" language="html">
@@ -203,13 +209,6 @@ paletteColors(this.palette(), 9)    // the legend</textarea>
       </interactive-code>
       <div class="gallery-card-preview"><range-slider size="m" [min]="0" [max]="24" [step]="0.5" collision="push" editable [displayWith]="hour" [(value)]="schedule" /></div>
       <div class="gallery-card-result">Open {{ scheduleText() }}</div>
-    </div>
-    <div class="gallery-card">
-      <interactive-code class="gallery-card-code" language="html">
-        <textarea><!-- One range: set by its ends, moved by its body -->
-<range-slider [(value)]="window" /></textarea>
-      </interactive-code>
-      <div class="gallery-card-preview"><range-slider [(value)]="timeWindow" /></div>
     </div>
     <div class="gallery-card">
       <interactive-code class="gallery-card-code" language="html">
