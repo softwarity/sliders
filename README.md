@@ -98,7 +98,7 @@ Three components on one core: `slider` for numbers (one handle per number), `ran
 | `minDistance` | `number` | 0 | Smallest distance kept between two handles. |
 | `size` | `'xs' \| 's' \| 'm' \| 'l' \| 'xl'` | `'xs'` | Track thickness 16, 24, 40, 56 or 96dp (XS: baseline M3; the others: M3 Expressive). |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Vertical sliders are 240px tall (`--slider-length`). |
-| `ticks` | `boolean` | `false` | A stop indicator at each step. |
+| `ticks` | `boolean \| number \| number[]` | `false` | Stop indicators, apart from the step: at each step (`true`), every N from `min`, or at the given values. |
 | `valueIndicator` | `'auto' \| 'always' \| 'never'` | `'auto'` | The value above the handle: while dragged or focused from the keyboard. |
 | `displayWith` | `(value: number) => string` | — | Text of a value. |
 | `editable` | `boolean` | `false` | Click the track to add a handle; drag one off or press Delete to remove it. |

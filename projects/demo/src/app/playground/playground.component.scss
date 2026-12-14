@@ -222,6 +222,12 @@ interactive-code.inline-code {
   }
 }
 
+.stacked-preview {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 40px;
+}
+
 .collision-preview {
   flex-wrap: wrap;
 }

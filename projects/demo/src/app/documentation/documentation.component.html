@@ -74,7 +74,7 @@ export class AppComponent &#123;
           <tr><td><code>minDistance</code></td><td><code>number</code></td><td>0</td><td>Smallest distance kept between two handles.</td></tr>
           <tr><td><code>size</code></td><td><code>'xs' | 's' | 'm' | 'l' | 'xl'</code></td><td><code>'xs'</code></td><td>Track thickness: 16, 24, 40, 56 or 96dp. XS is the baseline slider; the others are M3 Expressive.</td></tr>
           <tr><td><code>orientation</code></td><td><code>'horizontal' | 'vertical'</code></td><td><code>'horizontal'</code></td><td>Vertical sliders are 240px tall (<code>--slider-length</code>).</td></tr>
-          <tr><td><code>ticks</code></td><td><code>boolean</code></td><td><code>false</code></td><td>A stop indicator at each step.</td></tr>
+          <tr><td><code>ticks</code></td><td><code>boolean | number | number[]</code></td><td><code>false</code></td><td>Stop indicators, apart from the step: at each step (<code>true</code>), every N from <code>min</code>, or at the given values.</td></tr>
           <tr><td><code>valueIndicator</code></td><td><code>'auto' | 'always' | 'never'</code></td><td><code>'auto'</code></td><td>The value above the handle: while dragged or focused from the keyboard, always, or never.</td></tr>
           <tr><td><code>displayWith</code></td><td><code>(value: number) =&gt; string</code></td><td>—</td><td>Text of a value: <code>v =&gt; v + '%'</code>.</td></tr>
           <tr><td><code>editable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Click the track to add a handle; drag one off the track or press <kbd>Delete</kbd> to remove it.</td></tr>

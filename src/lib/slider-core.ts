@@ -83,7 +83,6 @@ const DRAG_THRESHOLD = 3;
 const AWAY_DISTANCE = 32;
 /** A press on the track this close to a handle (px) takes the handle. */
 const GRAB_DISTANCE = 16;
-const MAX_TICKS = 100;
 /** Handles closer than this (px) share one bar, split along its length, so each can be seen and taken. */
 const STACK_DISTANCE = 5;
 /** Gap between the pieces of a split bar. */
@@ -180,7 +179,8 @@ export class SliderCore {
   readonly step = input(1, { transform: numberAttribute });
   readonly size = input<SliderSize>('xs');
   readonly orientation = input<SliderOrientation>('horizontal');
-  readonly ticks = input(false, { transform: booleanAttribute });
+  /** Values of the stop indicators. */
+  readonly ticks = input<readonly number[]>([]);
   readonly valueIndicator = input<SliderValueIndicator>('auto');
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly handles = input<readonly CoreHandle[]>([]);
@@ -359,20 +359,12 @@ export class SliderCore {
       const at = this.physical(offset);
       out.push({ active: activeAt(offset), style: this.vertical() ? { top: `${at}px` } : { left: `${at}px` } });
     };
-    const min = this.min();
-    const max = this.max();
-    const step = this.step();
-    if (this.ticks() && step > 0 && (max - min) / step <= MAX_TICKS) {
-      for (let v = min; v <= max + 1e-9; v += step) {
-        add(clamp(this.fraction(v) * length, TICK_INSET, length - TICK_INSET));
-      }
-    } else {
-      // End stops on the inactive track, for its contrast with the background.
-      if (!activeAt(TICK_INSET)) {
-        add(TICK_INSET);
-      }
-      if (!activeAt(length - TICK_INSET)) {
-        add(length - TICK_INSET);
+    const ticks = this.ticks().map(v => clamp(this.fraction(v) * length, TICK_INSET, length - TICK_INSET));
+    ticks.forEach(add);
+    // End stops on the inactive track, for its contrast with the background.
+    for (const end of [TICK_INSET, length - TICK_INSET]) {
+      if (!activeAt(end) && !ticks.some(t => Math.abs(t - end) < 1)) {
+        add(end);
       }
     }
     return out;

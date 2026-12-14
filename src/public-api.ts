@@ -12,4 +12,4 @@ export type { PaletteStop, PaletteRange, PaletteGradientOptions } from './lib/pa
 export type { SliderCollision } from './lib/values';
 export { SlidersIntl } from './lib/sliders-intl';
 export { SLIDERS_DEFAULT_OPTIONS, provideSlidersOptions } from './lib/sliders-options';
-export type { SliderColorPickerMode, SliderOrientation, SliderSize, SliderValueIndicator, SlidersOptions } from './lib/sliders-options';
+export type { SliderColorPickerMode, SliderOrientation, SliderSize, SliderTicks, SliderValueIndicator, SlidersOptions } from './lib/sliders-options';

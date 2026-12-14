@@ -27,7 +27,7 @@ import type { SliderCollision } from './values';
   template: `
     <slider-core
       [min]="min()" [max]="max()" [step]="step()" [size]="size()" [orientation]="orientation()"
-      [ticks]="ticks()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
+      [ticks]="tickValues()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
       [handles]="coreHandles()" [spans]="spans()" [gradient]="trackBackground()"
       [dragging]="dragging()" [removing]="removingHandles()"
       (press)="onPress($event)" (drag)="onDrag($event)" (release)="onRelease($event)"

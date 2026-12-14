@@ -6,6 +6,8 @@ export type SliderSize = 'xs' | 's' | 'm' | 'l' | 'xl';
 export type SliderOrientation = 'horizontal' | 'vertical';
 /** When the value shows above the handle. */
 export type SliderValueIndicator = 'auto' | 'always' | 'never';
+/** Stop indicators: at each step (`true`), every N from `min`, or at the given values. */
+export type SliderTicks = boolean | number | readonly number[];
 /** Who picks a palette color: the slider's own picker, or the page (`colorRequest`). */
 export type SliderColorPickerMode = 'builtin' | 'none';
 

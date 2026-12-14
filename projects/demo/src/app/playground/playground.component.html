@@ -162,6 +162,17 @@ html &#123;
       </interactive-code>
       <div class="gallery-card-preview"><slider [step]="10" ticks [(value)]="stepped" /></div>
     </div>
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- Stops apart from the step: every 25, or at chosen values -->
+<slider [step]="5" [ticks]="25" [(value)]="quarter" />
+<slider [ticks]="[0, 20, 50, 100]" [(value)]="marked" /></textarea>
+      </interactive-code>
+      <div class="gallery-card-preview stacked-preview">
+        <slider [step]="5" [ticks]="25" [(value)]="quarter" />
+        <slider [ticks]="[0, 20, 50, 100]" [(value)]="marked" />
+      </div>
+    </div>
     <div class="gallery-card gallery-card-wide">
       <interactive-code class="gallery-card-code" language="html">
         <textarea><!-- Three ways to meet the others: drag the middle handle -->

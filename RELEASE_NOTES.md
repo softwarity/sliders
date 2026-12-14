@@ -2,6 +2,10 @@
 
 ## NEXT RELEASE
 
+### Features
+
+- **Stop indicators apart from the step**: `ticks` takes an interval (`[ticks]="10"` with a step of 5) or a list of values (`[ticks]="[0, 20, 50, 100]"`); `true` still marks each step.
+
 ---
 
 ## 1.0.0

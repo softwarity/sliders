@@ -128,6 +128,24 @@ describe('Sliders', () => {
       expect(host.querySelector('#form slider-core')!.classList).toContain('slider-disabled');
       expect(handles('form')[0].getAttribute('tabindex')).toBe('-1');
     });
+    it('places stop indicators apart from the step', async () => {
+      const fixture = TestBed.createComponent(Slider);
+      const ticks = () => (fixture.componentInstance as unknown as { tickValues(): number[] }).tickValues();
+      fixture.componentRef.setInput('step', 5);
+      fixture.componentRef.setInput('ticks', '');
+      expect(ticks()).toEqual([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]);
+      fixture.componentRef.setInput('ticks', 25);
+      expect(ticks()).toEqual([0, 25, 50, 75, 100]);
+      fixture.componentRef.setInput('ticks', '0, 33, 150');
+      expect(ticks()).toEqual([0, 33]);
+      fixture.componentRef.setInput('ticks', [10, 90]);
+      expect(ticks()).toEqual([10, 90]);
+      fixture.componentRef.setInput('step', 0.1);
+      fixture.componentRef.setInput('ticks', true);
+      expect(ticks()).toEqual([]);
+      fixture.componentRef.setInput('ticks', false);
+      expect(ticks()).toEqual([]);
+    });
   });
 
   describe('range-slider', () => {

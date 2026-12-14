@@ -101,7 +101,7 @@ palette-slider {
   }
 }
 
-// Stop indicators: at each step with `ticks`, and at the ends of the inactive track.
+// Stop indicators: at the `ticks` values, and at the ends of the inactive track.
 .slider-stop {
   position: absolute;
   top: 50%;

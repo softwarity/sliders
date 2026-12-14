@@ -5,8 +5,32 @@ import { map, startWith } from 'rxjs';
 import { SliderCore } from './slider-core';
 import { SlidersIntl } from './sliders-intl';
 import { SLIDERS_DEFAULT_OPTIONS } from './sliders-options';
-import type { SliderOrientation, SliderSize, SliderValueIndicator } from './sliders-options';
+import type { SliderOrientation, SliderSize, SliderTicks, SliderValueIndicator } from './sliders-options';
 import { snap } from './values';
+
+/** Beyond this many, interval stops are not drawn: they would merge into a line. */
+const MAX_TICKS = 100;
+
+function ticksAttribute(value: unknown): SliderTicks {
+  if (Array.isArray(value)) {
+    return value.map(Number).filter(Number.isFinite);
+  }
+  if (typeof value === 'number') {
+    return value;
+  }
+  if (typeof value === 'string') {
+    const text = value.trim();
+    if (text === '' || text === 'true') {
+      return true;
+    }
+    if (text.includes(',')) {
+      return text.split(',').map(Number).filter(Number.isFinite);
+    }
+    const every = Number(text);
+    return Number.isFinite(every) ? every : false;
+  }
+  return value === true;
+}
 
 /** What `slider`, `range-slider` and `palette-slider` share: range, look, keys and forms. */
 @Directive({
@@ -27,8 +51,29 @@ export abstract class SliderBase<T> {
   /** Track thickness: XS (16dp, the baseline slider) to XL (96dp), the M3 Expressive sizes. */
   readonly size = input<SliderSize>(this.defaults.size ?? 'xs');
   readonly orientation = input<SliderOrientation>('horizontal');
-  /** Shows a stop indicator at each step. */
-  readonly ticks = input(false, { transform: booleanAttribute });
+  /**
+   * Stop indicators, apart from the step: at each step (`true`), every N from `min` (a number),
+   * or at the given values (an array, or a comma list in an attribute).
+   */
+  readonly ticks = input<SliderTicks, unknown>(false, { transform: ticksAttribute });
+  /** Values of the stop indicators, within min and max. */
+  protected readonly tickValues = computed<readonly number[]>(() => {
+    const ticks = this.ticks();
+    const min = this.min();
+    const max = this.max();
+    if (Array.isArray(ticks)) {
+      return ticks.filter(v => v >= min && v <= max);
+    }
+    const every = ticks === true ? this.step() : typeof ticks === 'number' ? ticks : 0;
+    if (!(every > 0) || (max - min) / every > MAX_TICKS) {
+      return [];
+    }
+    const out: number[] = [];
+    for (let i = 0, v = min; v <= max + 1e-9; v = min + ++i * every) {
+      out.push(Math.min(v, max));
+    }
+    return out;
+  });
   /** Value above the handle: while it is dragged or focused, always, or never. */
   readonly valueIndicator = input<SliderValueIndicator>(this.defaults.valueIndicator ?? 'auto');
   /** Text of a value, in the value indicator and for screen readers. */
