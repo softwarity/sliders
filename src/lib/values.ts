@@ -4,14 +4,13 @@
  */
 
 /**
- * How a dragged handle treats the others:
+ * How a dragged stop of `palette-slider` treats the others:
  * - `block`: it stops against its neighbors;
  * - `push`: it pushes the neighbors it meets;
  * - `flex`: the others stretch on one side and squeeze on the other, keeping their proportions,
- *   like an elastic held at both ends (and at each anchor);
- * - `none`: it ignores them and may pass them; each handle keeps its index in the value.
+ *   like an elastic held at both ends (and at each fixed stop).
  */
-export type SliderCollision = 'block' | 'push' | 'flex' | 'none';
+export type SliderCollision = 'block' | 'push' | 'flex';
 
 export interface MoveOptions {
   min: number;
@@ -59,7 +58,7 @@ function decimalsOf(n: number): number {
   return (text.split('.')[1] ?? '').length;
 }
 
-/** Moves handle `index` of the sorted `values` (in any order with `none`) toward `target`, as `collision` says. */
+/** Moves handle `index` of the sorted `values` toward `target`, as `collision` says. */
 export function moveHandle(values: readonly number[], index: number, target: number, options: MoveOptions): number[] {
   const { min, max, collision } = options;
   const gap = Math.max(0, options.gap ?? 0);
@@ -69,11 +68,6 @@ export function moveHandle(values: readonly number[], index: number, target: num
   // The span each handle may use, so that all keep their order and their gap.
   const low = (j: number) => min + j * gap;
   const high = (j: number) => max - (n - 1 - j) * gap;
-
-  if (collision === 'none') {
-    result[index] = clamp(target, min, max);
-    return result;
-  }
 
   if (collision === 'block') {
     const lo = index > 0 ? values[index - 1] + gap : min;

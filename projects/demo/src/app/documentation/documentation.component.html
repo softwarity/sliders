@@ -20,7 +20,7 @@
 &#125;)
 export class AppComponent &#123;
   volume = signal(40);
-  range = signal([25, 75]);
+  range = signal([[25, 75]]);
   hours = signal([[8, 12], [14, 18]]);
   palette = signal([
     &#123; position: 0, color: '#440154', fixed: true &#125;,
@@ -31,7 +31,7 @@ export class AppComponent &#123;
     </interactive-code>
     <interactive-code language="html">
       <textarea><slider [(value)]="volume" />
-<slider [(value)]="range" collision="push" />
+<range-slider [(value)]="range" />
 <slider [min]="-50" [max]="50" [anchors]="[0]" [(value)]="balance" />
 <range-slider [(value)]="hours" editable />
 <palette-slider [(value)]="palette" editable size="m" /></textarea>
@@ -43,19 +43,28 @@ export class AppComponent &#123;
   </article>
 
   <article class="doc-section">
-    <h3>Handles, anchors and collisions</h3>
+    <h3>Handles and anchors</h3>
     <p>
-      The M3 variants are combinations of handles and anchors. The active track runs from the lowest to the highest point, handles and anchors together:
-      one handle alone is a standard slider, two a range, an anchor in the middle a centered slider. Anchors cannot be dragged; handles cross them.
+      The handles of a <code>slider</code> are free: each moves on its own and may pass the others, and handle i always stays <code>value[i]</code>
+      (the value is never sorted), so each handle can mean something of its own. A new handle comes last.
+      Ends that must not cross are a range: <code>range-slider</code>.
     </p>
+    <p>
+      The active track runs from the lowest to the highest point, handles and anchors together: one handle alone fills from the start,
+      an anchor in the middle makes a centered slider. Anchors cannot be dragged; handles cross them. <code>noFill</code> leaves the whole track inactive.
+    </p>
+  </article>
+
+  <article class="doc-section">
+    <h3>Collisions</h3>
+    <p>The ranges of <code>range-slider</code> and the stops of <code>palette-slider</code> keep their order: a dragged one meets the others.</p>
     <div class="api-table-wrapper">
       <table class="api-table">
-        <thead><tr><th><code>collision</code></th><th>A dragged handle…</th></tr></thead>
+        <thead><tr><th><code>collision</code></th><th>A dragged range or stop…</th></tr></thead>
         <tbody>
           <tr><td><code>block</code></td><td>stops against its neighbors.</td></tr>
           <tr><td><code>push</code></td><td>pushes the neighbors it meets; they come back as it returns, until the drag ends.</td></tr>
-          <tr><td><code>flex</code></td><td>flexes them: those before it stretch or squeeze, those after it too, each keeping its share of the space, like an elastic held at both ends and at each anchor.</td></tr>
-          <tr><td><code>none</code></td><td>ignores them and may pass them. Handle i always stays <code>value[i]</code> (the value is never sorted), so each handle can mean something of its own; <code>minDistance</code> is ignored, and a new handle comes last.</td></tr>
+          <tr><td><code>flex</code></td><td><code>palette-slider</code> only: flexes them, those before it stretch or squeeze, those after it too, each keeping its share of the space, like an elastic held at both ends and at each fixed stop.</td></tr>
         </tbody>
       </table>
     </div>
@@ -65,11 +74,11 @@ export class AppComponent &#123;
     <h3>A style per handle</h3>
     <p>
       <code>handleClasses</code> puts a class on each handle, by index, and on its value indicator; your stylesheet colors them.
-      With <code>collision="none"</code>, a class follows its handle when they cross.
+      The handles being free, a class follows its handle when they cross.
     </p>
     <interactive-code language="html">
       <textarea><!-- value[0]: the maximum age, value[1]: the look-back; in either order -->
-<slider collision="none" [handleClasses]="['max-age', 'look-back']" [handleLabels]="['Maximum age', 'Look-back']" [(value)]="window" /></textarea>
+<slider noFill [handleClasses]="['max-age', 'look-back']" [handleLabels]="['Maximum age', 'Look-back']" [(value)]="window" /></textarea>
     </interactive-code>
     <interactive-code language="scss">
       <textarea>// In a global stylesheet (or ::ng-deep): the handles are inside the slider.
@@ -135,11 +144,10 @@ retentions = [
         <tbody>
           <tr><td><code>value</code></td><td><code>number | number[]</code></td><td><code>null</code></td><td>One handle, or one per number. Model: <code>[(value)]</code>.</td></tr>
           <tr><td><code>min</code>, <code>max</code>, <code>step</code></td><td><code>number</code></td><td>0, 100, 1</td><td>Range and step; a step of 0 is continuous.</td></tr>
-          <tr><td><code>anchors</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>Fixed, invisible points the active track starts from; they hold the elastic in <code>flex</code> mode.</td></tr>
-          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'flex' | 'none'</code></td><td><code>'block'</code></td><td>How a dragged handle meets its neighbors; <code>none</code>: it passes them, each handle keeping its index.</td></tr>
+          <tr><td><code>anchors</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>Fixed, invisible points the active track starts from.</td></tr>
+          <tr><td><code>noFill</code></td><td><code>boolean</code></td><td><code>false</code></td><td>No active track: the whole track stays inactive, the handles alone tell the values.</td></tr>
           <tr><td><code>scale</code></td><td><code>'linear' | 'log' | SliderScale</code></td><td><code>'linear'</code></td><td>How values spread along the track: evenly, on a log scale (<code>min</code> &gt; 0), or through a function of yours, increasing or decreasing (<code>Math.sqrt</code>, a piecewise function…), or <code>{{ '{' }} forward, inverse {{ '}' }}</code>. Values, <code>step</code>, <code>ticks</code> and the arrow keys stay in values; Page Up / Down and the drag follow the track.</td></tr>
           <tr><td><code>values</code></td><td><code>number[]</code></td><td><code>null</code></td><td>The values allowed, one per notch, evenly spaced (<code>min</code>, <code>max</code>, <code>step</code> and <code>scale</code> then unused): days, then months, then years…</td></tr>
-          <tr><td><code>minDistance</code></td><td><code>number</code></td><td>0</td><td>Smallest distance kept between two handles (ignored with <code>none</code>).</td></tr>
           <tr><td><code>size</code></td><td><code>'xs' | 's' | 'm' | 'l' | 'xl'</code></td><td><code>'xs'</code></td><td>Track thickness: 16, 24, 40, 56 or 96dp. XS is the baseline slider; the others are M3 Expressive.</td></tr>
           <tr><td><code>orientation</code></td><td><code>'horizontal' | 'vertical'</code></td><td><code>'horizontal'</code></td><td>Vertical sliders are 240px tall (<code>--slider-length</code>).</td></tr>
           <tr><td><code>ticks</code></td><td><code>boolean | number | number[]</code></td><td><code>false</code></td><td>Stop indicators, apart from the step: at each step (<code>true</code>), every N from <code>min</code>, or at the given values. Past 100 intervals, <code>true</code> or a number marks a multiple of it instead, with a dev-mode warning.</td></tr>
@@ -195,7 +203,7 @@ retentions = [
         <thead><tr><th>Input / output</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
           <tr><td><code>value</code></td><td><code>PaletteStop[]</code></td><td><code>null</code></td><td><code>&#123; position, color, fixed? &#125;</code>: a handle per stop that is not fixed. Model: <code>[(value)]</code>.</td></tr>
-          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'flex'</code></td><td><code>'block'</code></td><td>As for <code>slider</code>; the fixed stops hold the elastic.</td></tr>
+          <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'flex'</code></td><td><code>'block'</code></td><td>How a dragged stop meets the others (see Collisions); the fixed stops hold the elastic.</td></tr>
           <tr><td><code>editable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Click the track to add a stop, with the palette's color there; drag one off or press <kbd>Delete</kbd> to remove it.</td></tr>
           <tr><td><code>valueIndicator</code></td><td><code>'auto' | 'always' | 'never'</code></td><td><code>'never'</code></td><td>No bubble by default: a stop's position says little, its swatch says it.</td></tr>
           <tr><td><code>colorPicker</code></td><td><code>'builtin' | 'none'</code></td><td><code>'builtin'</code></td><td>A swatch opens the built-in picker, or emits <code>(colorRequest)</code> for the page's own.</td></tr>

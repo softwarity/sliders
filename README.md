@@ -15,7 +15,7 @@
   </a>
 </p>
 
-Material Design 3 sliders for Angular, with as many handles as needed: standard, range, centered or multi; handles that block, push or flex; several ranges on one track; anchors, five sizes and vertical. And a palette editor: OKLCH gradients, stops added and removed, a built-in color picker.
+Material Design 3 sliders for Angular, with as many handles as needed: standard, centered or multi, each handle free; ranges whose ends never cross, several on one track; anchors, five sizes and vertical. And a palette editor: OKLCH gradients, stops added and removed, a built-in color picker.
 
 **[Live Demo](https://softwarity.github.io/sliders/)**
 
@@ -27,10 +27,9 @@ Material Design 3 sliders for Angular, with as many handles as needed: standard,
 
 ## Features
 
-- **Any number of handles** — one value, a range, or many; the M3 standard, range and centered sliders are combinations of handles and anchors
-- **Anchors** — fixed, invisible points the active track starts from: `[anchors]="[0]"` makes a centered slider
-- **Collisions** — a dragged handle blocks at its neighbors, pushes them, or flexes them all like an elastic held at the ends and anchors
-- **Several ranges** — `range-slider`: drag an end to set a range, its body to move it, the free track to add one
+- **Any number of handles** — one value or many, each handle free: it may pass the others, and handle i always stays `value[i]`; a class or a color per handle
+- **Anchors** — fixed, invisible points the active track starts from: `[anchors]="[0]"` makes a centered slider; `noFill` for no active track at all
+- **Ranges** — `range-slider`: ends that never cross, drag an end to set a range, its body to move it, the free track to add one; ranges block or push each other
 - **M3 and M3 Expressive** — the baseline XS slider, and the S, M, L and XL sizes; horizontal or vertical; stop indicators; value indicator
 - **Palettes** — `palette-slider`: `{ position, color }` stops on a track that shows their gradient mixed in OKLCH; fixed stops (start, end, a middle white) are anchors with a color
 - **Editable** — click the track to add a handle, a range or a stop, drag it off or press Delete to remove it; handles at one place share a split bar, and the first move takes the one going that way
@@ -58,7 +57,7 @@ import { PaletteSlider, RangeSlider, Slider } from '@softwarity/sliders';
 })
 export class AppComponent {
   volume = signal(40);
-  range = signal([25, 75]);
+  range = signal([[25, 75]]);
   balance = signal(-10);
   hours = signal([[8, 12], [14, 18]]);
   palette = signal([
@@ -71,13 +70,13 @@ export class AppComponent {
 
 ```html
 <slider [(value)]="volume" />
-<slider [(value)]="range" collision="push" />
+<range-slider [(value)]="range" />
 <slider [min]="-50" [max]="50" [anchors]="[0]" [(value)]="balance" />
 <range-slider [(value)]="hours" editable />
 <palette-slider [(value)]="palette" editable size="m" />
 ```
 
-Three components on one core: `slider` for numbers (one handle per number), `range-slider` for several ranges, `palette-slider` for color stops. In `slider`, the active track runs from the lowest to the highest point, handles and anchors together.
+Three components on one core: `slider` for numbers (one free handle per number), `range-slider` for ranges, `palette-slider` for color stops. In `slider`, the active track runs from the lowest to the highest point, handles and anchors together (from the start with one handle alone); `noFill` leaves it all inactive.
 
 ### Scales
 
@@ -116,22 +115,27 @@ retentions = [
 // A formula of the notch works the same: squares = Array.from({ length: 101 }, (_, i) => i ** 2);
 ```
 
+### Free handles
+
+The handles of a `slider` are free: each moves on its own and may pass the others, and handle i always stays `value[i]` (the value is never sorted), so each handle can mean something of its own. A new handle comes last. Ends that must not cross are a range: `range-slider`.
+
 ### Collisions
 
-| `collision` | A dragged handle… |
+The ranges of `range-slider` and the stops of `palette-slider` keep their order: a dragged one meets the others.
+
+| `collision` | A dragged range or stop… |
 |---|---|
 | `block` | stops against its neighbors |
 | `push` | pushes the neighbors it meets; they come back as it returns, until the drag ends |
-| `flex` | flexes them: the others stretch on one side and squeeze on the other, each keeping its share of the space, like an elastic held at both ends and at each anchor |
-| `none` | ignores them and may pass them. Handle i always stays `value[i]` (the value is never sorted), so each handle can mean something of its own; `minDistance` is ignored, and a new handle comes last |
+| `flex` | `palette-slider` only: flexes them, the others stretch on one side and squeeze on the other, each keeping its share of the space, like an elastic held at both ends and at each fixed stop |
 
 ### A style per handle
 
-`handleClasses` puts a class on each handle, by index, and on its value indicator; your stylesheet colors them. With `collision="none"`, a class follows its handle when they cross:
+`handleClasses` puts a class on each handle, by index, and on its value indicator; your stylesheet colors them. The handles being free, a class follows its handle when they cross:
 
 ```html
 <!-- value[0]: the maximum age, value[1]: the look-back; in either order -->
-<slider collision="none" [handleClasses]="['max-age', 'look-back']" [handleLabels]="['Maximum age', 'Look-back']" [(value)]="window" />
+<slider noFill [handleClasses]="['max-age', 'look-back']" [handleLabels]="['Maximum age', 'Look-back']" [(value)]="window" />
 ```
 
 ```css
@@ -152,11 +156,10 @@ retentions = [
 |---|---|---|---|
 | `value` | `number \| number[]` | `null` | Model: `[(value)]`; also `ngModel` and form controls. |
 | `min`, `max`, `step` | `number` | 0, 100, 1 | Range and step; a step of 0 is continuous. |
-| `anchors` | `number[]` | `[]` | Fixed, invisible points the active track starts from; they hold the elastic in `flex` mode. |
-| `collision` | `'block' \| 'push' \| 'flex' \| 'none'` | `'block'` | How a dragged handle meets the others; `none`: it passes them, each handle keeping its index. |
+| `anchors` | `number[]` | `[]` | Fixed, invisible points the active track starts from. |
+| `noFill` | `boolean` | `false` | No active track: the whole track stays inactive, the handles alone tell the values. |
 | `scale` | `'linear' \| 'log' \| SliderScale` | `'linear'` | How values spread along the track: evenly, on a log scale (`min` > 0), or through a function of yours. |
 | `values` | `number[]` | — | The values allowed, one per notch, evenly spaced (`min`, `max`, `step` and `scale` then unused): days, then months, then years… |
-| `minDistance` | `number` | 0 | Smallest distance kept between two handles (ignored with `none`). |
 | `size` | `'xs' \| 's' \| 'm' \| 'l' \| 'xl'` | `'xs'` | Track thickness 16, 24, 40, 56 or 96dp (XS: baseline M3; the others: M3 Expressive). |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Vertical sliders are 240px tall (`--slider-length`). |
 | `ticks` | `boolean \| number \| number[]` | `false` | Stop indicators, apart from the step: at each step (`true`), every N from `min`, or at the given values. Past 100 intervals, `true` or a number marks a multiple of it instead, with a dev-mode warning. |
@@ -197,11 +200,13 @@ Several ranges on one track: drag an end to set a range, drag its body (or focus
 
 ### API — `palette-slider`
 
-Color stops `{ position, color, fixed? }` on a track that shows their gradient; a handle per stop that is not fixed, fixed stops are its anchors. Same inputs as `slider` (but `anchors`), plus:
+Color stops `{ position, color, fixed? }` on a track that shows their gradient; a handle per stop that is not fixed, fixed stops are its anchors. Shares `min`, `max`, `step`, `size`, `orientation`, `ticks`, `displayWith`, `handleLabels`, `minHandles`, `maxHandles`, `disabled` with `slider`, plus:
 
 | Input / output | Type | Default | Description |
 |---|---|---|---|
 | `value` | `PaletteStop[]` | `null` | Model: `[(value)]`; also forms. |
+| `collision` | `'block' \| 'push' \| 'flex'` | `'block'` | How a dragged stop meets the others (see Collisions); the fixed stops hold the elastic. |
+| `minDistance` | `number` | 0 | Smallest distance kept between two stops. |
 | `editable` | `boolean` | `false` | Click the track to add a stop with the palette's color there; drag one off or press Delete to remove it. |
 | `valueIndicator` | `'auto' \| 'always' \| 'never'` | `'never'` | No bubble by default: a stop's position says little, its swatch says it. |
 | `colorPicker` | `'builtin' \| 'none'` | `'builtin'` | A swatch opens the built-in picker, or emits `(colorRequest)`. |
@@ -236,7 +241,7 @@ paletteColors(stops, 256);                                       // a lookup tab
 
 ```typescript
 providers: [
-  provideSlidersOptions({ size: 'm', collision: 'push' }),
+  provideSlidersOptions({ size: 'm', collision: 'push' }), // collision: palette-slider
   { provide: SlidersIntl, useClass: MySlidersIntl },
 ]
 ```
@@ -273,6 +278,15 @@ slider.distance { --slider-active-track-color: #006a6a; }
 | `color-picker-container-color` | Color picker background | `--mat-sys-surface-container-high` |
 | `color-picker-container-shape` | Color picker corners | `--mat-sys-corner-large` (16px) |
 | `length` | Length of vertical sliders | 240px |
+
+## From 1.x to 2.0
+
+`slider` lost its collisions: its handles are free, they pass each other and the value is never sorted.
+
+- A range made of two handles, `<slider [(value)]="range" [minDistance]="10" />` with `range = [25, 75]`, becomes `<range-slider [(value)]="range" [minDistance]="10" />` with `range = [[25, 75]]`: ends that never cross, and a body that moves both.
+- `collision` and `minDistance` on `slider` are gone; `collision="push"` or `"flex"` between handles has no replacement there (`range-slider` blocks or pushes ranges, `palette-slider` keeps the three).
+- A handle added on an editable `slider` comes last, instead of in order.
+- `provideSlidersOptions({ collision })` now sets `palette-slider` only.
 
 ## Testing
 

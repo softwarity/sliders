@@ -3,7 +3,7 @@ import { JsonPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { PaletteSlider, PaletteStop, RangeSlider, Slider, SliderCollision, SliderColorPicker, SliderRange, SliderSize, paletteColors, paletteGradient } from '@softwarity/sliders';
+import { PaletteSlider, PaletteStop, RangeSlider, Slider, SliderColorPicker, SliderRange, SliderSize, paletteColors, paletteGradient } from '@softwarity/sliders';
 import { Relief, createRelief, paintRelief } from './relief';
 import '@softwarity/interactive-code';
 
@@ -51,7 +51,7 @@ export class PlaygroundComponent implements AfterViewInit, OnDestroy {
   // Playground
   protected readonly step = signal(1);
   protected readonly anchor = signal<'none' | 'center'>('none');
-  protected readonly collision = signal<SliderCollision>('push');
+  protected readonly noFill = signal(false);
   protected readonly size = signal<SliderSize>('m');
   protected readonly orientation = signal<'horizontal' | 'vertical'>('horizontal');
   protected readonly valueIndicator = signal<'auto' | 'always' | 'never'>('auto');
@@ -65,8 +65,8 @@ export class PlaygroundComponent implements AfterViewInit, OnDestroy {
 
   // Variants
   protected readonly volume = signal(40);
-  protected readonly range = signal([25, 75]);
-  /** value[0]: the maximum age, value[1]: the look-back (collision="none": they may cross). */
+  protected readonly range = signal<SliderRange[]>([[25, 75]]);
+  /** value[0]: the maximum age, value[1]: the look-back: free handles, they may cross. */
   protected readonly ages = signal([70, 30]);
   protected readonly days = (v: number) => `${v} d`;
   protected readonly balance = signal(-15);
@@ -93,12 +93,9 @@ export class PlaygroundComponent implements AfterViewInit, OnDestroy {
   protected readonly bandNames = ['60 Hz', '230 Hz', '910 Hz', '3.6 kHz', '14 kHz'];
   protected readonly sizes: SliderSize[] = ['xs', 's', 'm', 'l', 'xl'];
   protected readonly sized = signal(55);
-  protected readonly pushModes: SliderCollision[] = ['block', 'push', 'flex'];
-  protected readonly timeWindow = signal<SliderRange[]>([[30, 55]]);
   protected readonly schedule = signal<SliderRange[]>([[8, 12], [13.5, 18], [20, 22]]);
   protected readonly hour = (v: number) => `${Math.floor(v)}:${v % 1 ? '30' : '00'}`;
   protected readonly scheduleText = computed(() => this.schedule().map(([a, b]) => `${this.hour(a)}–${this.hour(b)}`).join(', '));
-  protected readonly collided = signal([30, 50, 70]);
   protected readonly decibels = (v: number) => `${v > 50 ? '+' : ''}${Math.round((v - 50) / 4)} dB`;
   protected readonly percent = (v: number) => `${v}%`;
 

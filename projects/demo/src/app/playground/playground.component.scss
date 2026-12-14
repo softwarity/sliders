@@ -228,10 +228,6 @@ interactive-code.inline-code {
   gap: 40px;
 }
 
-.collision-preview {
-  flex-wrap: wrap;
-}
-
 .gallery-card-result {
   padding: 0.5rem 1rem;
   background: var(--mat-sys-surface-container-low);
@@ -240,7 +236,6 @@ interactive-code.inline-code {
   text-align: center;
 }
 
-.collision-cell,
 .size-row {
   display: flex;
   flex: 1;
@@ -253,7 +248,7 @@ interactive-code.inline-code {
   }
 }
 
-.collision-name {
+.size-name {
   min-width: 64px;
   font-family: monospace;
   color: var(--mat-sys-on-surface-variant);

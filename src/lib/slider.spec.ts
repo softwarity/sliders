@@ -8,13 +8,12 @@ import { RangeCollision, RangeSlider, SliderRange } from './range-slider';
 import { Slider } from './slider';
 import { SliderColorPicker } from './slider-color-picker';
 import { SliderCore } from './slider-core';
-import type { SliderCollision } from './values';
 
 @Component({
   imports: [Slider, RangeSlider, PaletteSlider, SliderColorPicker, ReactiveFormsModule],
   template: `
     <slider id="single" [(value)]="single" (changeEnd)="ends = ends + 1" />
-    <slider id="multi" [collision]="collision()" [step]="5" [(value)]="multi" />
+    <slider id="multi" [step]="5" [(value)]="multi" />
     <slider id="centered" [min]="-50" [max]="50" [anchors]="[0]" [(value)]="centered" />
     <slider id="editable" editable [maxHandles]="4" [(value)]="editable" />
     <slider id="form" [formControl]="control" />
@@ -25,7 +24,6 @@ import type { SliderCollision } from './values';
 })
 class Host {
   readonly single = signal<number>(40);
-  readonly collision = signal<SliderCollision>('block');
   readonly multi = signal<number[]>([20, 50, 80]);
   readonly centered = signal(-10);
   readonly editable = signal<number[]>([30, 60]);
@@ -80,19 +78,27 @@ describe('Sliders', () => {
       expect(app.ends).toBe(4);
     });
 
-    it('blocks, pushes or flexes the others', async () => {
-      const { app, handles, key, fixture } = await setup();
-      const middle = () => handles('multi')[1];
-      const run = async (collision: SliderCollision, k: string) => {
-        app.multi.set([20, 50, 80]);
-        app.collision.set(collision);
-        await fixture.whenStable();
-        await key(middle(), k);
-        return app.multi();
-      };
-      expect(await run('block', 'End')).toEqual([20, 80, 80]);
-      expect(await run('push', 'End')).toEqual([20, 100, 100]);
-      expect(await run('flex', 'PageUp')).toEqual([25, 60, 85]);
+    it('moves each handle on its own, past the others, handle i staying value[i]', async () => {
+      const { app, handles, key } = await setup();
+      await key(handles('multi')[1], 'End');
+      expect(app.multi()).toEqual([20, 100, 80]);
+      await key(handles('multi')[1], 'Home');
+      expect(app.multi()).toEqual([20, 0, 80]);
+      expect(handles('multi').map(h => h.getAttribute('aria-valuenow'))).toEqual(['20', '0', '80']);
+    });
+
+    it('fills from the lowest to the highest point, or not at all with noFill', async () => {
+      const fixture = TestBed.createComponent(Slider);
+      fixture.componentRef.setInput('value', [30, 70]);
+      await fixture.whenStable();
+      const core = fixture.debugElement.query(By.directive(SliderCore)).componentInstance as unknown as { length: { set(px: number): void } };
+      core.length.set(400);
+      await fixture.whenStable();
+      const active = () => (fixture.nativeElement as HTMLElement).querySelectorAll('.slider-segment-active').length;
+      expect(active()).toBe(1);
+      fixture.componentRef.setInput('noFill', true);
+      await fixture.whenStable();
+      expect(active()).toBe(0);
     });
 
     it('lets a handle cross an anchor', async () => {
@@ -106,14 +112,15 @@ describe('Sliders', () => {
 
     it('adds and removes handles from the keyboard when editable, within the limits', async () => {
       const { app, handles, key } = await setup();
+      // A new handle comes last, halfway to the next handle above: the others keep their indexes.
       await key(handles('editable')[0], 'Insert');
-      expect(app.editable()).toEqual([30, 45, 60]);
-      await key(handles('editable')[2], 'Insert');
-      expect(app.editable()).toEqual([30, 45, 60, 80]);
+      expect(app.editable()).toEqual([30, 60, 45]);
+      await key(handles('editable')[1], 'Insert');
+      expect(app.editable()).toEqual([30, 60, 45, 80]);
       await key(handles('editable')[0], 'Insert');
       expect(app.editable().length).toBe(4);
       await key(handles('editable')[1], 'Delete');
-      expect(app.editable()).toEqual([30, 60, 80]);
+      expect(app.editable()).toEqual([30, 45, 80]);
       await key(handles('multi')[0], 'Delete');
       expect(app.multi().length).toBe(3);
     });
@@ -276,13 +283,13 @@ describe('Sliders', () => {
     });
   });
 
-  describe('slider with collision="none" and a style per handle', () => {
+  describe('slider: free handles and a style per handle', () => {
     @Component({
       imports: [Slider, ReactiveFormsModule],
       template: `
-        <slider id="free" collision="none" [minDistance]="10" editable [maxHandles]="3"
+        <slider id="free" editable [maxHandles]="3"
           [handleClasses]="['max-age', 'look-back']" [handleColors]="colors()" [(value)]="free" />
-        <slider id="form" collision="none" [formControl]="control" />
+        <slider id="form" [formControl]="control" />
       `,
     })
     class Free {
@@ -328,7 +335,7 @@ describe('Sliders', () => {
       expect(second.classList.contains('look-back')).toBe(true);
     });
 
-    it('lets a dragged handle pass the other, minDistance ignored, the last one taken on top', async () => {
+    it('lets a dragged handle pass the other, up to the same place, the last one taken on top', async () => {
       const { app, fixture, area, handles, pointer } = await free();
       // Handle 0 from 30% (120px) to 80% (320px), over handle 1 at 50%.
       pointer(handles()[0], 'pointerdown', 120);
@@ -339,7 +346,7 @@ describe('Sliders', () => {
       expect(app.free()).toEqual([80, 50]);
       expect(handles()[0].classList.contains('max-age')).toBe(true);
       expect(handles()[0].style.zIndex).toBe('1');
-      // Handle 1 onto handle 0: no gap kept.
+      // Handle 1 onto handle 0: they may share a place.
       pointer(handles()[1], 'pointerdown', 200);
       pointer(area, 'pointermove', 300);
       pointer(area, 'pointermove', 320);
@@ -379,14 +386,14 @@ describe('Sliders', () => {
       expect(app.control.value).toEqual([70, 100]);
     });
 
-    it('changes nothing by default: handles sorted, blocked, without classes', async () => {
+    it('keeps the order of the value given, and no class without handleClasses', async () => {
       const { app, handles, key, fixture } = await setup();
       app.multi.set([80, 20, 50]);
       await fixture.whenStable();
-      expect(handles('multi').map(h => h.getAttribute('aria-valuenow'))).toEqual(['20', '50', '80']);
+      expect(handles('multi').map(h => h.getAttribute('aria-valuenow'))).toEqual(['80', '20', '50']);
       expect(handles('multi').map(h => h.className)).toEqual(['slider-handle', 'slider-handle', 'slider-handle']);
-      await key(handles('multi')[0], 'End');
-      expect(app.multi()).toEqual([50, 50, 80]);
+      await key(handles('multi')[1], 'End');
+      expect(app.multi()).toEqual([80, 100, 50]);
     });
   });
 

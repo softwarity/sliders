@@ -2,9 +2,15 @@
 
 ## NEXT RELEASE
 
+### Breaking changes
+
+- **`slider` handles are free**: each moves on its own and may pass the others, without blocking, pushing nor flexing; handle i always stays `value[i]` (the value is never sorted), so each handle can mean something of its own (a maximum age and a look-back, in either order). A handle added comes last. `collision` and `minDistance` are gone from `slider`.
+- **Ranges are `range-slider`**: a range of two handles (`<slider [(value)]="[25, 75]">`) becomes `<range-slider [(value)]="[[25, 75]]">`, whose ends never cross and whose body moves both. See "From 1.x to 2.0" in the README.
+- `provideSlidersOptions({ collision })` now sets `palette-slider` only.
+
 ### Features
 
-- **`collision="none"`** on `slider`: a handle passes the others, without blocking, pushing nor flexing. Handle i always stays `value[i]` (never sorted), so each handle can mean something of its own (a maximum age and a look-back, in either order). `minDistance` is ignored; a handle added comes last.
+- **`noFill`** on `slider`: no active track, the handles alone tell the values.
 - **`handleClasses`** on `slider`: a CSS class per handle, by index, on the handle and its value indicator, to color each one from your stylesheet (`--slider-handle-color`, `--slider-focus-indicator-color`, `--slider-value-indicator-container-color`, `--slider-value-indicator-label-color`). **`handleColors`** sets the handle color directly.
 - Handles that overlap: the last one taken is drawn on top.
 

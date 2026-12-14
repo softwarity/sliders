@@ -14,6 +14,7 @@ export type SliderColorPickerMode = 'builtin' | 'none';
 /** Defaults of every slider of the application. */
 export interface SlidersOptions {
   size?: SliderSize;
+  /** How a dragged stop of `palette-slider` treats the others. */
   collision?: SliderCollision;
   valueIndicator?: SliderValueIndicator;
   colorPicker?: SliderColorPickerMode;
