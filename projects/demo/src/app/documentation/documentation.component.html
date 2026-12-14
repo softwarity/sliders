@@ -82,6 +82,28 @@ cube: SliderScale = &#123; forward: v => v ** 3, inverse: Math.cbrt &#125;;</tex
   </article>
 
   <article class="doc-section">
+    <h3>Values</h3>
+    <p>
+      <code>values</code> lists the values allowed, one per notch (<code>slider</code> and <code>range-slider</code>): the notches are evenly spaced and each gives its own value,
+      for steps that change along the way. <code>min</code>, <code>max</code>, <code>step</code> and <code>scale</code> are then unused; the arrow keys go to the next value,
+      <code>ticks</code> marks each one, a value given in comes to the nearest.
+    </p>
+    <interactive-code language="html">
+      <textarea><slider [values]="retentions" ticks [displayWith]="duration" [(value)]="retention" /></textarea>
+    </interactive-code>
+    <interactive-code language="typescript">
+      <textarea>// 50 notches, in days: 1 to 30 days, 2 to 11 months, a year, 2 to 10 years.
+retentions = [
+  ...Array.from(&#123; length: 30 &#125;, (_, i) => i + 1),
+  ...Array.from(&#123; length: 10 &#125;, (_, i) => (i + 2) * 30),
+  365,
+  ...Array.from(&#123; length: 9 &#125;, (_, i) => (i + 2) * 365),
+];
+// A formula of the notch works the same: squares = Array.from(&#123; length: 101 &#125;, (_, i) => i ** 2);</textarea>
+    </interactive-code>
+  </article>
+
+  <article class="doc-section">
     <h3>API — <code>slider</code></h3>
     <p>A <code>ControlValueAccessor</code>: <code>[(value)]</code>, <code>ngModel</code> or a form control.</p>
     <div class="api-table-wrapper">
@@ -93,6 +115,7 @@ cube: SliderScale = &#123; forward: v => v ** 3, inverse: Math.cbrt &#125;;</tex
           <tr><td><code>anchors</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>Fixed, invisible points the active track starts from; they hold the elastic in <code>flex</code> mode.</td></tr>
           <tr><td><code>collision</code></td><td><code>'block' | 'push' | 'flex'</code></td><td><code>'block'</code></td><td>How a dragged handle meets its neighbors.</td></tr>
           <tr><td><code>scale</code></td><td><code>'linear' | 'log' | SliderScale</code></td><td><code>'linear'</code></td><td>How values spread along the track: evenly, on a log scale (<code>min</code> &gt; 0), or through a function of yours, increasing or decreasing (<code>Math.sqrt</code>, a piecewise function…), or <code>{{ '{' }} forward, inverse {{ '}' }}</code>. Values, <code>step</code>, <code>ticks</code> and the arrow keys stay in values; Page Up / Down and the drag follow the track.</td></tr>
+          <tr><td><code>values</code></td><td><code>number[]</code></td><td><code>null</code></td><td>The values allowed, one per notch, evenly spaced (<code>min</code>, <code>max</code>, <code>step</code> and <code>scale</code> then unused): days, then months, then years…</td></tr>
           <tr><td><code>minDistance</code></td><td><code>number</code></td><td>0</td><td>Smallest distance kept between two handles.</td></tr>
           <tr><td><code>size</code></td><td><code>'xs' | 's' | 'm' | 'l' | 'xl'</code></td><td><code>'xs'</code></td><td>Track thickness: 16, 24, 40, 56 or 96dp. XS is the baseline slider; the others are M3 Expressive.</td></tr>
           <tr><td><code>orientation</code></td><td><code>'horizontal' | 'vertical'</code></td><td><code>'horizontal'</code></td><td>Vertical sliders are 240px tall (<code>--slider-length</code>).</td></tr>
@@ -121,7 +144,7 @@ cube: SliderScale = &#123; forward: v => v ** 3, inverse: Math.cbrt &#125;;</tex
 
   <article class="doc-section">
     <h3>API — <code>range-slider</code></h3>
-    <p>Several ranges on one track: drag an end to set a range, drag its body (or focus it and use the arrows) to move it. Ends never cross. Also <code>min</code>, <code>max</code>, <code>step</code>, <code>scale</code>, <code>size</code>, <code>orientation</code>, <code>ticks</code>, <code>valueIndicator</code>, <code>displayWith</code>, <code>disabled</code>.</p>
+    <p>Several ranges on one track: drag an end to set a range, drag its body (or focus it and use the arrows) to move it. Ends never cross. Also <code>min</code>, <code>max</code>, <code>step</code>, <code>scale</code>, <code>values</code>, <code>size</code>, <code>orientation</code>, <code>ticks</code>, <code>valueIndicator</code>, <code>displayWith</code>, <code>disabled</code>.</p>
     <div class="api-table-wrapper">
       <table class="api-table">
         <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>

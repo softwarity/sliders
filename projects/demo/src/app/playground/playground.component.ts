@@ -73,6 +73,13 @@ export class PlaygroundComponent implements AfterViewInit, OnDestroy {
   protected readonly frequency = signal(440);
   protected readonly hz = (v: number) => (v >= 1000 ? v / 1000 + ' kHz' : v + ' Hz');
   protected readonly retention = signal(30);
+  protected readonly kept = signal(240);
+  protected readonly retentions = [
+    ...Array.from({ length: 30 }, (_, i) => i + 1),
+    ...Array.from({ length: 10 }, (_, i) => (i + 2) * 30),
+    365,
+    ...Array.from({ length: 9 }, (_, i) => (i + 2) * 365),
+  ];
   protected readonly duration = (days: number) =>
     days < 30 ? days + ' d' : days < 365 ? Math.round(days / 30.4) + ' mo' : +(days / 365).toFixed(1) + ' y';
   protected readonly fine = (v: number) => (v <= 100 ? v : 100 + (v - 100) / 9);

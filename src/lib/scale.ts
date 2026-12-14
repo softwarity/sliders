@@ -66,3 +66,40 @@ export function scaleMap(scale: SliderScale, min: number, max: number): ScaleMap
       };
   return { linear: false, toPosition, toValue };
 }
+
+/** A list of values, sorted: each gets the same length of track, the values between them in proportion. */
+export function listMap(values: readonly number[]): ScaleMap {
+  const n = values.length - 1;
+  return {
+    linear: false,
+    toPosition: v => {
+      if (!(v > values[0])) {
+        return 0;
+      }
+      if (v >= values[n]) {
+        return 1;
+      }
+      let i = 0;
+      while (values[i + 1] < v) {
+        i++;
+      }
+      return (i + (v - values[i]) / (values[i + 1] - values[i])) / n;
+    },
+    toValue: p => {
+      const x = clamp(p, 0, 1) * n;
+      const i = Math.min(Math.floor(x), n - 1);
+      return values[i] + (x - i) * (values[i + 1] - values[i]);
+    },
+  };
+}
+
+/** The value of a sorted list closest to `value`. */
+export function nearestOf(values: readonly number[], value: number): number {
+  let best = values[0];
+  for (const v of values) {
+    if (Math.abs(v - value) < Math.abs(best - value)) {
+      best = v;
+    }
+  }
+  return best;
+}

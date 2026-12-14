@@ -27,7 +27,7 @@ import type { SliderCollision } from './values';
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => Slider), multi: true }],
   template: `
     <slider-core
-      [min]="min()" [max]="max()" [step]="step()" [size]="size()" [orientation]="orientation()"
+      [min]="lo()" [max]="hi()" [step]="step()" [size]="size()" [orientation]="orientation()"
       [ticks]="tickValues()" [scale]="scaleMap().linear ? null : scaleMap()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
       [handles]="coreHandles()" [spans]="spans()" [gradient]="trackBackground()" [activeGradient]="activeTrackBackground()"
       [dragging]="dragging()" [removing]="removingHandles()"
@@ -47,6 +47,14 @@ export class Slider extends SliderBase<number | number[] | null> {
   readonly scale = input<SliderScale>('linear');
   protected override scaleSetting(): SliderScale {
     return this.scale();
+  }
+  /**
+   * The values allowed, one per notch, each notch the same length of track (`min`, `max`, `step`
+   * and `scale` then unused): days, then months, then years… The value given is one of them.
+   */
+  readonly values = input<readonly number[] | null>(null);
+  protected override valueList(): readonly number[] | null {
+    return this.values();
   }
   /** A dragged handle stops at its neighbors, pushes them, or flexes them all. */
   readonly collision = input<SliderCollision>(this.defaults.collision ?? 'block');
@@ -71,9 +79,11 @@ export class Slider extends SliderBase<number | number[] | null> {
   readonly handles = computed<number[]>(() => {
     const value = this.value();
     if (value === null || value === undefined) {
-      return [this.min()];
+      return [this.lo()];
     }
-    return (Array.isArray(value) ? [...value] : [value]).sort((a, b) => a - b);
+    const handles = Array.isArray(value) ? [...value] : [value];
+    // With a list, a value given in comes to the nearest of it.
+    return (this.list() ? handles.map(v => this.snapValue(v)) : handles).sort((a, b) => a - b);
   });
 
   protected readonly dragging = signal<number | null>(null);
@@ -103,7 +113,7 @@ export class Slider extends SliderBase<number | number[] | null> {
     if (!points.length) {
       return [];
     }
-    const from = points.length === 1 && !this.anchors().length ? this.min() : Math.min(...points);
+    const from = points.length === 1 && !this.anchors().length ? this.lo() : Math.min(...points);
     return [{ from, to: Math.max(...points) }];
   });
 
@@ -120,8 +130,8 @@ export class Slider extends SliderBase<number | number[] | null> {
   private move(index: number, target: number, start?: number[]): void {
     const handles = this.handles();
     const moved = moveHandle(handles, index, this.snapValue(target), {
-      min: this.min(),
-      max: this.max(),
+      min: this.lo(),
+      max: this.hi(),
       collision: this.collision(),
       gap: this.minDistance(),
       start,
@@ -228,7 +238,7 @@ export class Slider extends SliderBase<number | number[] | null> {
     }
     if ((event.key === 'Insert' || event.key === '+') && this.canAdd()) {
       event.preventDefault();
-      const next = index < handles.length - 1 ? handles[index + 1] : this.max();
+      const next = index < handles.length - 1 ? handles[index + 1] : this.hi();
       const map = this.scaleMap();
       const added = this.addHandle(map.toValue((map.toPosition(current) + map.toPosition(next)) / 2));
       this.changeEnd.emit(this.value());

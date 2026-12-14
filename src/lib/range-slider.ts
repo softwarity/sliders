@@ -29,7 +29,7 @@ export type RangeCollision = 'block' | 'push';
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => RangeSlider), multi: true }],
   template: `
     <slider-core
-      [min]="min()" [max]="max()" [step]="step()" [size]="size()" [orientation]="orientation()"
+      [min]="lo()" [max]="hi()" [step]="step()" [size]="size()" [orientation]="orientation()"
       [ticks]="tickValues()" [scale]="scaleMap().linear ? null : scaleMap()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
       [handles]="coreHandles()" [spans]="spans()" [activeGradient]="activeTrackBackground()"
       [dragging]="draggingHandle()" [removing]="removingHandles()"
@@ -52,6 +52,14 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
   protected override scaleSetting(): SliderScale {
     return this.scale();
   }
+  /**
+   * The values allowed, one per notch, each notch the same length of track (`min`, `max`, `step`
+   * and `scale` then unused): days, then months, then years… The value given is one of them.
+   */
+  readonly values = input<readonly number[] | null>(null);
+  protected override valueList(): readonly number[] | null {
+    return this.values();
+  }
   /** Smallest distance between two ends (within a range and between ranges). */
   readonly minDistance = input(0, { transform: numberAttribute });
   /** Click the track to add a range; drag one off the track or press Delete to remove it. */
@@ -67,8 +75,10 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
   /** The ranges, sorted, each start before its end. */
   readonly ranges = computed<SliderRange[]>(() => {
     const value = this.value() ?? [];
+    // With a list, a value given in comes to the nearest of it.
+    const near = this.list() ? (v: number) => this.snapValue(v) : (v: number) => v;
     return value
-      .map(([a, b]) => (a <= b ? [a, b] : [b, a]) as SliderRange)
+      .map(([a, b]) => (a <= b ? [near(a), near(b)] : [near(b), near(a)]) as SliderRange)
       .sort((x, y) => x[0] - y[0]);
   });
 
@@ -135,8 +145,8 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
   /** Moves end `index` (two per range); ends never cross. */
   private moveEnd(index: number, target: number, start?: SliderRange[]): void {
     const ends = moveHandle(this.ends(), index, this.snapValue(target), {
-      min: this.min(),
-      max: this.max(),
+      min: this.lo(),
+      max: this.hi(),
       collision: this.collision(),
       gap: this.minDistance(),
       start: start?.flat(),
@@ -147,9 +157,15 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
   /** Moves range `index` by `delta`: in values on a linear track, along the track (0 to 1) otherwise. */
   private moveBody(index: number, delta: number, start: SliderRange[]): void {
     const map = this.scaleMap();
+    const list = this.list();
+    if (list) {
+      // Whole notches: both ends land on values of the list, the range keeps its count of them.
+      const n = list.length - 1;
+      delta = Math.round(delta * n) / n;
+    }
     this.commit(moveRange(start, index, delta, {
-      min: this.min(),
-      max: this.max(),
+      min: this.lo(),
+      max: this.hi(),
       collision: this.collision(),
       gap: this.minDistance(),
       scale: map.linear ? undefined : map,
@@ -164,8 +180,8 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
     }
     const gap = this.minDistance();
     const index = ranges.filter(([a]) => a < value).length;
-    const lo = index > 0 ? ranges[index - 1][1] + gap : this.min();
-    const hi = index < ranges.length ? ranges[index][0] - gap : this.max();
+    const lo = index > 0 ? ranges[index - 1][1] + gap : this.lo();
+    const hi = index < ranges.length ? ranges[index][0] - gap : this.hi();
     // Only where a range of the full width fits: no sliver squeezed between two ranges.
     // The default width is a tenth of the track, measured along it.
     const map = this.scaleMap();
@@ -281,14 +297,16 @@ export class RangeSlider extends SliderBase<SliderRange[] | null> {
       return;
     }
     if (kind === 'span') {
-      const [a] = this.ranges()[index];
+      const [a, b] = this.ranges()[index];
       const target = this.keyTarget(event, a);
       if (target === null) {
         return;
       }
       event.preventDefault();
-      // Home and End bring the range to the ends of the track.
-      const delta = event.key === 'End' ? this.max() - this.ranges()[index][1] : target - a;
+      // Home and End bring the range to the ends of the track; the move is along it off a linear track.
+      const map = this.scaleMap();
+      const [from, to] = event.key === 'End' ? [b, this.hi()] : [a, target];
+      const delta = map.linear ? to - from : map.toPosition(to) - map.toPosition(from);
       this.moveBody(index, delta, this.ranges());
       this.changeEnd.emit(this.value());
       return;

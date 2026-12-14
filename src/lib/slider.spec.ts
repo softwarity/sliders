@@ -186,6 +186,51 @@ describe('Sliders', () => {
       expect(fixture.componentInstance.value()).toBe(11);
     });
 
+    it('gives the values of a list, one per notch, each notch the same length of track', async () => {
+      // A retention: 1 to 30 days, 2 to 11 months, a year, 2 to 10 years; in days.
+      const days = [
+        ...Array.from({ length: 30 }, (_, i) => i + 1),
+        ...Array.from({ length: 10 }, (_, i) => (i + 2) * 30),
+        365,
+        ...Array.from({ length: 9 }, (_, i) => (i + 2) * 365),
+      ];
+      const fixture = TestBed.createComponent(Slider);
+      fixture.componentRef.setInput('values', days);
+      fixture.componentRef.setInput('ticks', true);
+      fixture.componentRef.setInput('value', 245);
+      await fixture.whenStable();
+      const slider = fixture.componentInstance as unknown as { tickValues(): number[] };
+      const handle = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[role="slider"]')!;
+      const press = async (key: string) => {
+        handle.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        await fixture.whenStable();
+      };
+      expect(slider.tickValues().length).toBe(50);
+      expect(handle.getAttribute('aria-valuenow')).toBe('240');
+      await press('ArrowRight');
+      expect(fixture.componentInstance.value()).toBe(270);
+      await press('ArrowLeft');
+      await press('ArrowLeft');
+      expect(fixture.componentInstance.value()).toBe(210);
+      await press('Home');
+      expect(fixture.componentInstance.value()).toBe(1);
+      await press('PageUp');
+      expect(fixture.componentInstance.value()).toBe(6);
+      await press('End');
+      expect(fixture.componentInstance.value()).toBe(3650);
+      // Each notch the same length: day 30, the 30th of 50 values, where 29 sits on a 0–49 track.
+      const fill = async (f: typeof fixture, value: number) => {
+        const core = f.debugElement.query(By.directive(SliderCore)).componentInstance as unknown as { length: { set(px: number): void } };
+        core.length.set(490);
+        f.componentRef.setInput('value', value);
+        await f.whenStable();
+        return (f.nativeElement as HTMLElement).querySelector<HTMLElement>('.slider-segment-active')!.style.width;
+      };
+      const linear = TestBed.createComponent(Slider);
+      linear.componentRef.setInput('max', 49);
+      expect(await fill(fixture, 30)).toBe(await fill(linear, 29));
+    });
+
     it('lays activeTrackBackground over the active track only, each part where it sits', async () => {
       const fixture = TestBed.createComponent(Slider);
       fixture.componentRef.setInput('value', 50);
@@ -304,6 +349,24 @@ describe('Sliders', () => {
       slider.onRelease({ target: { kind: 'span', index: 1 }, moved: true, away: true });
       await fixture.whenStable();
       expect(app.ranges()).toEqual([[10, 20], [80, 90]]);
+    });
+
+    it('moves a range by whole notches of a list', async () => {
+      const fixture = TestBed.createComponent(RangeSlider);
+      fixture.componentRef.setInput('values', [1, 2, 5, 10, 20, 50, 100]);
+      fixture.componentRef.setInput('value', [[4, 12]]);
+      await fixture.whenStable();
+      expect(fixture.componentInstance.ranges()).toEqual([[5, 10]]);
+      const core = fixture.debugElement.query(By.directive(SliderCore)).componentInstance as unknown as { length: { set(px: number): void } };
+      core.length.set(400);
+      await fixture.whenStable();
+      const body = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.slider-segment-body')!;
+      body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      await fixture.whenStable();
+      expect(fixture.componentInstance.value()).toEqual([[10, 20]]);
+      body.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+      await fixture.whenStable();
+      expect(fixture.componentInstance.value()).toEqual([[50, 100]]);
     });
 
     it('removes a range from the keyboard when editable', async () => {

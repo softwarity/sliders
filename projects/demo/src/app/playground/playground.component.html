@@ -230,8 +230,9 @@ html &#123;
   </div>
 
   <!-- Scale -->
-  <h3 class="section-heading">Scale: non-linear tracks</h3>
-  <p class="section-intro"><code>scale</code> spreads the values along the track: <code>'log'</code>, or a function of yours. It gives more room to some values: the value stays a plain number from <code>min</code> to <code>max</code>, on its <code>step</code>; only where it sits on the track changes.</p>
+  <h3 class="section-heading">Scale and values: non-linear tracks</h3>
+  <p class="section-intro"><code>scale</code> spreads the values along the track: <code>'log'</code>, or a function of yours. It gives more room to some values: the value stays a plain number from <code>min</code> to <code>max</code>, on its <code>step</code>; only where it sits on the track changes.
+    <code>values</code> lists the values allowed instead: evenly spaced notches, each giving its own value.</p>
   <div class="gallery">
     <div class="gallery-card">
       <interactive-code class="gallery-card-code" language="html">
@@ -246,6 +247,25 @@ html &#123;
         <slider scale="log" [min]="1" [max]="3650" [ticks]="[1, 7, 30, 90, 365, 3650]" [displayWith]="duration" valueIndicator="always" [(value)]="retention" />
       </div>
       <div class="gallery-card-result">value: <code>{{ retention() }}</code>, shown as {{ duration(retention()) }}</div>
+    </div>
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- [values]: 50 notches, evenly spaced, each its own value in days: 1–30 days, 2–11 months, a year, 2–10 years -->
+<slider [values]="retentions" ticks [displayWith]="duration" [(value)]="kept" /></textarea>
+      </interactive-code>
+      <interactive-code class="gallery-card-code gallery-card-ts" language="typescript">
+        <textarea>// In days; duration as above.
+retentions = [
+  ...Array.from(&#123; length: 30 &#125;, (_, i) => i + 1),        // 1 to 30 days
+  ...Array.from(&#123; length: 10 &#125;, (_, i) => (i + 2) * 30), // 2 to 11 months
+  365,                                                 // a year
+  ...Array.from(&#123; length: 9 &#125;, (_, i) => (i + 2) * 365), // 2 to 10 years
+];</textarea>
+      </interactive-code>
+      <div class="gallery-card-preview">
+        <slider [values]="retentions" ticks [displayWith]="duration" valueIndicator="always" [(value)]="kept" />
+      </div>
+      <div class="gallery-card-result">value: <code>{{ kept() }}</code>, shown as {{ duration(kept()) }}</div>
     </div>
     <div class="gallery-card">
       <interactive-code class="gallery-card-code" language="html">

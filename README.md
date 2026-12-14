@@ -97,6 +97,25 @@ fine = (v: number) => (v <= 100 ? v : 100 + (v - 100) / 9);
 cube: SliderScale = { forward: v => v ** 3, inverse: Math.cbrt };
 ```
 
+### Values
+
+`values` lists the values allowed, one per notch: the notches are evenly spaced and each gives its own value, for steps that change along the way. `min`, `max`, `step` and `scale` are then unused; the arrow keys go to the next value, `ticks` marks each one, a value given in comes to the nearest. `slider` and `range-slider`.
+
+```html
+<slider [values]="retentions" ticks [displayWith]="duration" [(value)]="retention" />
+```
+
+```typescript
+// 50 notches, in days: 1 to 30 days, 2 to 11 months, a year, 2 to 10 years.
+retentions = [
+  ...Array.from({ length: 30 }, (_, i) => i + 1),
+  ...Array.from({ length: 10 }, (_, i) => (i + 2) * 30),
+  365,
+  ...Array.from({ length: 9 }, (_, i) => (i + 2) * 365),
+];
+// A formula of the notch works the same: squares = Array.from({ length: 101 }, (_, i) => i ** 2);
+```
+
 ### Collisions
 
 | `collision` | A dragged handle… |
@@ -114,6 +133,7 @@ cube: SliderScale = { forward: v => v ** 3, inverse: Math.cbrt };
 | `anchors` | `number[]` | `[]` | Fixed, invisible points the active track starts from; they hold the elastic in `flex` mode. |
 | `collision` | `'block' \| 'push' \| 'flex'` | `'block'` | How a dragged handle meets the others. |
 | `scale` | `'linear' \| 'log' \| SliderScale` | `'linear'` | How values spread along the track: evenly, on a log scale (`min` > 0), or through a function of yours. |
+| `values` | `number[]` | — | The values allowed, one per notch, evenly spaced (`min`, `max`, `step` and `scale` then unused): days, then months, then years… |
 | `minDistance` | `number` | 0 | Smallest distance kept between two handles. |
 | `size` | `'xs' \| 's' \| 'm' \| 'l' \| 'xl'` | `'xs'` | Track thickness 16, 24, 40, 56 or 96dp (XS: baseline M3; the others: M3 Expressive). |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Vertical sliders are 240px tall (`--slider-length`). |
@@ -137,7 +157,7 @@ cube: SliderScale = { forward: v => v ** 3, inverse: Math.cbrt };
 
 ### API — `range-slider`
 
-Several ranges on one track: drag an end to set a range, drag its body (or focus it and use the arrows) to move it; ends never cross. Shares `min`, `max`, `step`, `scale`, `size`, `orientation`, `ticks`, `valueIndicator`, `displayWith`, `disabled` with `slider`.
+Several ranges on one track: drag an end to set a range, drag its body (or focus it and use the arrows) to move it; ends never cross. Shares `min`, `max`, `step`, `scale`, `values`, `size`, `orientation`, `ticks`, `valueIndicator`, `displayWith`, `disabled` with `slider`.
 
 | Input | Type | Default | Description |
 |---|---|---|---|

@@ -7,6 +7,7 @@
 - **Stop indicators apart from the step**: `ticks` takes an interval (`[ticks]="10"` with a step of 5) or a list of values (`[ticks]="[0, 20, 50, 100]"`); `true` still marks each step.
 - **Dense stops thinned, not dropped**: past 100 intervals, `ticks` (`true` or a number) marks a multiple of the interval instead of nothing, with a dev-mode warning.
 - **Non-linear tracks**: `scale` on `slider` and `range-slider` spreads the values on a log scale or through a function of yours (or `{ forward, inverse }`): a retention from 1 day to 10 years, to the day at the start; values, steps and stops stay in values, the drag and Page Up / Down follow the track, and `flex` keeps its proportions along it.
+- **A list of values**: `values` on `slider` and `range-slider` sets the values allowed, one per evenly spaced notch: a retention in 50 notches, 1–30 days, then months, then years, given in days; or a formula of the notch.
 - **Gradient fill**: `activeTrackBackground` on `slider` and `range-slider` lays a CSS background (a gradient…) over the active track only; the fill shows the part it covers, so each value keeps its color, on any `scale`.
 
 ### Documentation
