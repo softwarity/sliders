@@ -81,20 +81,20 @@ Three components on one core: `slider` for numbers (one handle per number), `ran
 
 ### Scales
 
-`scale` spreads the values along the track: `'log'` for distances, frequencies or prices; any increasing or decreasing function for the rest (`Math.sqrt`, `v => v ** 2`, a piecewise function); `{ forward, inverse }` to give its exact inverse. Values, `step`, `ticks` and the keys stay in values; Page Up / Page Down and the drag follow the track. `slider` and `range-slider`.
+`scale` spreads the values along the track: `'log'` for distances, frequencies or prices; any increasing or decreasing function for the rest (`v => v ** 2`, `Math.sqrt`, a piecewise function); `{ forward, inverse }` to give its exact inverse. Values, `step`, `ticks` and the keys stay in values; Page Up / Page Down and the drag follow the track. `slider` and `range-slider`.
 
 ```html
 <slider scale="log" [min]="1" [max]="1000" [ticks]="[1, 10, 100, 1000]" [(value)]="frequency" />
-<slider [scale]="sqrt" [(value)]="level" />
+<slider [scale]="pow" [(value)]="level" />
 <slider [scale]="fine" [min]="0" [max]="1000" [(value)]="distance" />
 ```
 
 ```typescript
-sqrt = (v: number) => Math.sqrt(v);
+pow = (v: number) => v ** 2;
 // Piecewise: 0–100 on the first half of the track, 100–1000 on the second.
 fine = (v: number) => (v <= 100 ? v : 100 + (v - 100) / 9);
 // With its exact inverse, instead of the search the slider does without one.
-square: SliderScale = { forward: v => v ** 2, inverse: Math.sqrt };
+cube: SliderScale = { forward: v => v ** 3, inverse: Math.cbrt };
 ```
 
 ### Collisions

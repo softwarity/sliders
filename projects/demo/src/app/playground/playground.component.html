@@ -251,14 +251,14 @@ html &#123;
     </div>
     <div class="gallery-card">
       <interactive-code class="gallery-card-code" language="html">
-        <textarea><!-- [scale]="sqrt": a function of yours; more room for the low values -->
-<slider [scale]="sqrt" [ticks]="[0, 25, 100]" [(value)]="rooted" /></textarea>
+        <textarea><!-- [scale]="pow": values 0–100 placed by v²; the middle of the track is 71, 50 sits at a quarter -->
+<slider [scale]="pow" [ticks]="[0, 50, 100]" [(value)]="powered" /></textarea>
       </interactive-code>
       <interactive-code class="gallery-card-code gallery-card-ts" language="typescript">
-        <textarea>sqrt = (v: number) => Math.sqrt(v);</textarea>
+        <textarea>pow = (v: number) => v ** 2;</textarea>
       </interactive-code>
       <div class="gallery-card-preview">
-        <slider [scale]="sqrt" [ticks]="[0, 25, 100]" [(value)]="rooted" />
+        <slider [scale]="pow" [ticks]="[0, 50, 100]" [(value)]="powered" />
       </div>
     </div>
     <div class="gallery-card">
