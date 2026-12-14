@@ -173,17 +173,6 @@ html &#123;
         <slider [ticks]="[0, 20, 50, 100]" [(value)]="marked" />
       </div>
     </div>
-    <div class="gallery-card">
-      <interactive-code class="gallery-card-code" language="html">
-        <textarea><!-- Non-linear: a log scale, or a function of yours (sqrt = Math.sqrt) -->
-<slider scale="log" [min]="1" [max]="1000" [ticks]="[1, 10, 100, 1000]" [(value)]="frequency" />
-<slider [scale]="sqrt" [ticks]="[0, 25, 100]" [(value)]="rooted" /></textarea>
-      </interactive-code>
-      <div class="gallery-card-preview stacked-preview">
-        <slider scale="log" [min]="1" [max]="1000" [ticks]="[1, 10, 100, 1000]" [(value)]="frequency" />
-        <slider [scale]="sqrt" [ticks]="[0, 25, 100]" [(value)]="rooted" />
-      </div>
-    </div>
     <div class="gallery-card gallery-card-wide">
       <interactive-code class="gallery-card-code" language="html">
         <textarea><!-- Three ways to meet the others: drag the middle handle -->
@@ -236,6 +225,64 @@ html &#123;
         @for (s of sizes; track s) {
           <div class="size-row"><span class="collision-name">{{ s }}</span><slider [size]="s" [displayWith]="percent" [(value)]="sized" /></div>
         }
+      </div>
+    </div>
+  </div>
+
+  <!-- Scale -->
+  <h3 class="section-heading">Scale: non-linear tracks</h3>
+  <p class="section-intro"><code>scale</code> spreads the values along the track: <code>'log'</code>, or a function of yours. Values, steps and stops stay in values; the drag and Page Up / Down follow the track.</p>
+  <div class="gallery">
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- scale="log": each decade gets the same length; colors placed at the decades follow it -->
+<slider scale="log" [min]="20" [max]="20000" [ticks]="[20, 200, 2000, 20000]" [displayWith]="hz" [(value)]="frequency" />
+<slider scale="log" [min]="20" [max]="20000" [displayWith]="hz" [(value)]="frequency"
+  trackBackground="linear-gradient(to right, #1e88e5, #43a047 33.3%, #fdd835 66.7%, #e53935)" /></textarea>
+      </interactive-code>
+      <interactive-code class="gallery-card-code gallery-card-ts" language="typescript">
+        <textarea>hz = (v: number) => (v >= 1000 ? v / 1000 + ' kHz' : v + ' Hz');</textarea>
+      </interactive-code>
+      <div class="gallery-card-preview stacked-preview">
+        <slider scale="log" [min]="20" [max]="20000" [ticks]="[20, 200, 2000, 20000]" [displayWith]="hz" [(value)]="frequency" />
+        <slider scale="log" [min]="20" [max]="20000" [displayWith]="hz" [(value)]="frequency"
+          trackBackground="linear-gradient(to right, #1e88e5, #43a047 33.3%, #fdd835 66.7%, #e53935)" />
+      </div>
+    </div>
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- [scale]="sqrt": a function of yours; more room for the low values -->
+<slider [scale]="sqrt" [ticks]="[0, 25, 100]" [(value)]="rooted" /></textarea>
+      </interactive-code>
+      <interactive-code class="gallery-card-code gallery-card-ts" language="typescript">
+        <textarea>sqrt = (v: number) => Math.sqrt(v);</textarea>
+      </interactive-code>
+      <div class="gallery-card-preview">
+        <slider [scale]="sqrt" [ticks]="[0, 25, 100]" [(value)]="rooted" />
+      </div>
+    </div>
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- [scale]="fine": piecewise, 0–100 on the first half of the track, 100–1000 on the second -->
+<slider [scale]="fine" [min]="0" [max]="1000" [step]="5" [ticks]="[0, 50, 100, 550, 1000]" [(value)]="distance" /></textarea>
+      </interactive-code>
+      <interactive-code class="gallery-card-code gallery-card-ts" language="typescript">
+        <textarea>fine = (v: number) => (v <= 100 ? v : 100 + (v - 100) / 9);</textarea>
+      </interactive-code>
+      <div class="gallery-card-preview">
+        <slider [scale]="fine" [min]="0" [max]="1000" [step]="5" [ticks]="[0, 50, 100, 550, 1000]" [(value)]="distance" />
+      </div>
+    </div>
+    <div class="gallery-card">
+      <interactive-code class="gallery-card-code" language="html">
+        <textarea><!-- range-slider takes it too: price ranges on a log scale -->
+<range-slider scale="log" [min]="1" [max]="10000" [ticks]="[1, 10, 100, 1000, 10000]" [displayWith]="euros" [(value)]="prices" /></textarea>
+      </interactive-code>
+      <interactive-code class="gallery-card-code gallery-card-ts" language="typescript">
+        <textarea>euros = (v: number) => v + ' €';</textarea>
+      </interactive-code>
+      <div class="gallery-card-preview">
+        <range-slider scale="log" [min]="1" [max]="10000" [ticks]="[1, 10, 100, 1000, 10000]" [displayWith]="euros" [(value)]="prices" />
       </div>
     </div>
   </div>

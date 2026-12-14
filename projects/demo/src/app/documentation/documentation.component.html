@@ -73,7 +73,7 @@ export class AppComponent &#123;
 <slider [scale]="square" [min]="0" [max]="10" [(value)]="gain" /></textarea>
     </interactive-code>
     <interactive-code language="typescript">
-      <textarea>sqrt = Math.sqrt;
+      <textarea>sqrt = (v: number) => Math.sqrt(v);
 // Piecewise: 0–100 on the first half of the track, 100–1000 on the second.
 fine = (v: number) => (v <= 100 ? v : 100 + (v - 100) / 9);
 // With its exact inverse, instead of the search the slider does without one.

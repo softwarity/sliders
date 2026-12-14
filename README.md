@@ -85,11 +85,12 @@ Three components on one core: `slider` for numbers (one handle per number), `ran
 
 ```html
 <slider scale="log" [min]="1" [max]="1000" [ticks]="[1, 10, 100, 1000]" [(value)]="frequency" />
-<slider [scale]="sqrt" [(value)]="level" />   <!-- sqrt = Math.sqrt -->
+<slider [scale]="sqrt" [(value)]="level" />
 <slider [scale]="fine" [min]="0" [max]="1000" [(value)]="distance" />
 ```
 
 ```typescript
+sqrt = (v: number) => Math.sqrt(v);
 // Piecewise: 0–100 on the first half of the track, 100–1000 on the second.
 fine = (v: number) => (v <= 100 ? v : 100 + (v - 100) / 9);
 // With its exact inverse, instead of the search the slider does without one.
