@@ -2,6 +2,10 @@
 
 ## NEXT RELEASE
 
+---
+
+## 1.0.0
+
 ### Features
 
 - **Material Design 3 slider with any number of handles**: standard, range, centered or multi; anchors (fixed, invisible points) generalize the centered slider.
