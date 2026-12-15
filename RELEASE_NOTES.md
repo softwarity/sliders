@@ -2,6 +2,10 @@
 
 ## NEXT RELEASE
 
+---
+
+## 2.1.0
+
 ### Features
 
 - **`removeDistance`** on `slider`, `range-slider` and `palette-slider`: how far off the track (px) a dragged handle goes before it is removed (32 by default); also in `provideSlidersOptions`.

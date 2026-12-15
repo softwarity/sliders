@@ -1,6 +1,6 @@
 {
   "name": "@softwarity/sliders",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "Softwarity",
   "license": "Apache-2.0",
   "description": "Material Design 3 sliders for Angular: any number of free handles, ranges that never cross, anchors, five sizes, vertical, and a palette mode with oklch gradients and a built-in color picker.",
