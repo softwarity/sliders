@@ -288,13 +288,14 @@ describe('Sliders', () => {
       imports: [Slider, ReactiveFormsModule],
       template: `
         <slider id="free" editable [maxHandles]="3"
-          [handleClasses]="['max-age', 'look-back']" [handleColors]="colors()" [(value)]="free" />
+          [handleClasses]="['max-age', 'look-back']" [handleColors]="colors()" [removeDistance]="distance()" [(value)]="free" />
         <slider id="form" [formControl]="control" />
       `,
     })
     class Free {
       readonly free = signal<number[]>([30, 50]);
       readonly colors = signal<string[] | null>(null);
+      readonly distance = signal(32);
       readonly control = new FormControl<number[] | null>([70, 20]);
     }
 
@@ -333,6 +334,26 @@ describe('Sliders', () => {
       expect(first.classList.contains('max-age')).toBe(true);
       expect(second.getAttribute('aria-valuenow')).toBe('0');
       expect(second.classList.contains('look-back')).toBe(true);
+    });
+
+    it('removes a handle dragged farther off the track than removeDistance', async () => {
+      const { app, fixture, area, handles, pointer } = await free();
+      // The track is 48px tall: 64px below it.
+      const dragOff = async () => {
+        pointer(handles()[0], 'pointerdown', 120);
+        for (const type of ['pointermove', 'pointerup']) {
+          area.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: 120, clientY: 112 }));
+        }
+        await fixture.whenStable();
+      };
+      app.distance.set(80);
+      await fixture.whenStable();
+      await dragOff();
+      expect(app.free()).toEqual([30, 50]);
+      app.distance.set(32);
+      await fixture.whenStable();
+      await dragOff();
+      expect(app.free()).toEqual([50]);
     });
 
     it('lets a dragged handle pass the other, up to the same place, the last one taken on top', async () => {

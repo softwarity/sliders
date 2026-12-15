@@ -32,7 +32,7 @@ export type RangeCollision = 'block' | 'push';
       [min]="lo()" [max]="hi()" [step]="step()" [size]="size()" [orientation]="orientation()"
       [ticks]="tickValues()" [scale]="scaleMap().linear ? null : scaleMap()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
       [handles]="coreHandles()" [spans]="spans()" [activeGradient]="activeTrackBackground()"
-      [dragging]="draggingHandle()" [removing]="removingHandles()"
+      [dragging]="draggingHandle()" [removing]="removingHandles()" [removeDistance]="removeDistance()"
       (press)="onPress($event)" (drag)="onDrag($event)" (release)="onRelease($event)"
       (key)="onKey($event)" (touched)="onTouched()" />
   `,

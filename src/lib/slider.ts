@@ -29,7 +29,7 @@ import type { SliderScale } from './scale';
       [min]="lo()" [max]="hi()" [step]="step()" [size]="size()" [orientation]="orientation()"
       [ticks]="tickValues()" [scale]="scaleMap().linear ? null : scaleMap()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
       [handles]="coreHandles()" [spans]="spans()" [gradient]="trackBackground()" [activeGradient]="activeTrackBackground()"
-      [dragging]="dragging()" [removing]="removingHandles()"
+      [dragging]="dragging()" [removing]="removingHandles()" [removeDistance]="removeDistance()"
       (press)="onPress($event)" (drag)="onDrag($event)" (release)="onRelease($event)"
       (key)="onKey($event)" (touched)="onTouched()" />
   `,

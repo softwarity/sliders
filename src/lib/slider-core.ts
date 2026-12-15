@@ -85,7 +85,6 @@ const SIZES: Record<SliderSize, { track: number; handle: number; radius: number 
 /** Half the handle (4dp) plus the space on each side of it (6dp). */
 const HANDLE_GAP = 8;
 const DRAG_THRESHOLD = 3;
-const AWAY_DISTANCE = 32;
 /** A press on the track this close to a handle (px) takes the handle. */
 const GRAB_DISTANCE = 16;
 /** Handles closer than this (px) share one bar, split along its length, so each can be seen and taken. */
@@ -202,6 +201,8 @@ export class SliderCore {
   readonly dragging = input<number | null>(null);
   /** Handles dragged off the track: drawn faded, and the track no longer breaks at them. */
   readonly removing = input<readonly number[]>([]);
+  /** Distance off the track (px) past which a drag is away: the handle is removed on release. */
+  readonly removeDistance = input(32);
 
   readonly press = output<CorePress>();
   readonly drag = output<CoreDrag>();
@@ -586,7 +587,7 @@ export class SliderCore {
     const across = this.vertical()
       ? Math.max(rect.left - event.clientX, event.clientX - rect.right)
       : Math.max(rect.top - event.clientY, event.clientY - rect.bottom);
-    gesture.away = across > AWAY_DISTANCE;
+    gesture.away = across > this.removeDistance();
     this.drag.emit({ value, origin: gesture.origin, away: gesture.away });
   }
 

@@ -57,6 +57,7 @@ export class PlaygroundComponent implements AfterViewInit, OnDestroy {
   protected readonly valueIndicator = signal<'auto' | 'always' | 'never'>('auto');
   protected readonly ticks = signal(false);
   protected readonly editable = signal(true);
+  protected readonly removeDistance = signal(32);
   protected readonly disabled = signal(false);
   protected readonly values = signal<number[]>([20, 45, 70]);
   protected readonly anchors = computed(() => (this.anchor() === 'center' ? [50] : []));

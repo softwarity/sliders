@@ -24,6 +24,7 @@
   valueIndicator="${valueIndicator}"
   [ticks]="${ticks}"
   [editable]="${editable}"
+  [removeDistance]="${removeDistance}"
   [disabled]="${disabled}"
   [(value)]="values"
   (changeEnd)="save($event)" /></textarea>
@@ -35,6 +36,7 @@
     <code-binding key="valueIndicator" type="select" carousel options="auto,always,never" [value]="valueIndicator()" (change)="valueIndicator.set($any($event).detail)"></code-binding>
     <code-binding key="ticks" type="boolean" [value]="ticks()" (change)="ticks.set($any($event).detail)"></code-binding>
     <code-binding key="editable" type="boolean" [value]="editable()" (change)="editable.set($any($event).detail)"></code-binding>
+    <code-binding key="removeDistance" type="number" min="8" max="200" step="8" [value]="removeDistance()" (change)="removeDistance.set($any($event).detail)"></code-binding>
     <code-binding key="disabled" type="boolean" [value]="disabled()" (change)="disabled.set($any($event).detail)"></code-binding>
   </interactive-code>
 
@@ -50,6 +52,7 @@
         [valueIndicator]="valueIndicator()"
         [ticks]="ticks()"
         [editable]="editable()"
+        [removeDistance]="removeDistance()"
         [disabled]="disabled()"
         [(value)]="values"
         (changeEnd)="onEnd($event)" />

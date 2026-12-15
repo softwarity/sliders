@@ -18,6 +18,8 @@ export interface SlidersOptions {
   collision?: SliderCollision;
   valueIndicator?: SliderValueIndicator;
   colorPicker?: SliderColorPickerMode;
+  /** How far off the track (px) a dragged handle of an editable slider is removed; 32 by default. */
+  removeDistance?: number;
 }
 
 export const SLIDERS_DEFAULT_OPTIONS = new InjectionToken<SlidersOptions>('SLIDERS_DEFAULT_OPTIONS');

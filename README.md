@@ -167,6 +167,7 @@ The ranges of `range-slider` and the stops of `palette-slider` keep their order:
 | `displayWith` | `(value: number) => string` | — | Text of a value. |
 | `editable` | `boolean` | `false` | Click the track to add a handle; drag one off or press Delete to remove it. |
 | `minHandles`, `maxHandles` | `number` | 1, ∞ | Limits of an editable slider. |
+| `removeDistance` | `number` | 32 | How far off the track (px) a dragged handle goes before it is removed on release. |
 | `trackBackground` | `string` | — | A CSS background along the whole track, instead of the active and inactive colors (a hue scale…). |
 | `activeTrackBackground` | `string` | — | A CSS background for the active track only (a gradient…), laid over the whole track: the fill shows the part it covers, so each value keeps its color. |
 | `handleLabels` | `string[]` | — | Accessible name of each handle. |
@@ -184,7 +185,7 @@ The ranges of `range-slider` and the stops of `palette-slider` keep their order:
 
 ### API — `range-slider`
 
-Several ranges on one track: drag an end to set a range, drag its body (or focus it and use the arrows) to move it; ends never cross. Shares `min`, `max`, `step`, `scale`, `values`, `size`, `orientation`, `ticks`, `valueIndicator`, `displayWith`, `disabled` with `slider`.
+Several ranges on one track: drag an end to set a range, drag its body (or focus it and use the arrows) to move it; ends never cross. Shares `min`, `max`, `step`, `scale`, `values`, `size`, `orientation`, `ticks`, `valueIndicator`, `displayWith`, `removeDistance`, `disabled` with `slider`.
 
 | Input | Type | Default | Description |
 |---|---|---|---|
@@ -200,7 +201,7 @@ Several ranges on one track: drag an end to set a range, drag its body (or focus
 
 ### API — `palette-slider`
 
-Color stops `{ position, color, fixed? }` on a track that shows their gradient; a handle per stop that is not fixed, fixed stops are its anchors. Shares `min`, `max`, `step`, `size`, `orientation`, `ticks`, `displayWith`, `handleLabels`, `minHandles`, `maxHandles`, `disabled` with `slider`, plus:
+Color stops `{ position, color, fixed? }` on a track that shows their gradient; a handle per stop that is not fixed, fixed stops are its anchors. Shares `min`, `max`, `step`, `size`, `orientation`, `ticks`, `displayWith`, `handleLabels`, `minHandles`, `maxHandles`, `removeDistance`, `disabled` with `slider`, plus:
 
 | Input / output | Type | Default | Description |
 |---|---|---|---|
@@ -241,7 +242,7 @@ paletteColors(stops, 256);                                       // a lookup tab
 
 ```typescript
 providers: [
-  provideSlidersOptions({ size: 'm', collision: 'push' }), // collision: palette-slider
+  provideSlidersOptions({ size: 'm', collision: 'push', removeDistance: 48 }), // collision: palette-slider
   { provide: SlidersIntl, useClass: MySlidersIntl },
 ]
 ```

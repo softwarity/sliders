@@ -124,6 +124,8 @@ export abstract class SliderBase<T> {
   /** Accessible name of each handle. */
   readonly handleLabels = input<readonly string[] | null>(null);
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** How far off the track (px) a dragged handle of an editable slider is removed when released. */
+  readonly removeDistance = input(this.defaults.removeDistance ?? 32, { transform: numberAttribute });
 
   protected readonly core = viewChild.required(SliderCore);
   protected readonly texts = toSignal(this.intl.changes.pipe(startWith(null), map(() => ({ ...this.intl }))), { requireSync: true });

@@ -57,7 +57,7 @@ export interface PaletteColorRequest {
       [min]="min()" [max]="max()" [step]="step()" [size]="size()" [orientation]="orientation()"
       [ticks]="tickValues()" [valueIndicator]="valueIndicator()" [disabled]="isDisabled()"
       [handles]="coreHandles()" [gradient]="gradient()"
-      [dragging]="dragging()" [removing]="removingHandles()"
+      [dragging]="dragging()" [removing]="removingHandles()" [removeDistance]="removeDistance()"
       (press)="onPress($event)" (drag)="onDrag($event)" (release)="onRelease($event)"
       (key)="onKey($event)" (touched)="onTouched()" />
   `,
